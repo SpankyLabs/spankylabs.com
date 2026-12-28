@@ -17,6 +17,10 @@
     $('go').textContent = '▶ Play this level';
   }
   if (new URLSearchParams(location.search).get('signed') === 'in') $('go').textContent = '▶ Keep playing';
+  // The game keeps its big file in this browser (tools/host_files.py in the game's code), so say so.
+  try {
+    if (await caches.has('bipolar-game') && (await (await caches.open('bipolar-game')).keys()).length) $('size').firstChild.textContent = 'Already downloaded. Only updates download again. ';
+  } catch {}
   let frame = null;
   // On phones and tablets the game gets the whole screen, on its own page. In the box it would be tiny or cut off.
   const touch = matchMedia('(pointer: coarse)').matches;
