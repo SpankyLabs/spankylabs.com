@@ -79,6 +79,38 @@
     $('gmsg').textContent = error ? 'Did not work: ' + error.message : isRename ? 'Renamed.' : 'Time removed.';
     if (!error) { one.value = ''; two.value = ''; }
   }));
+  // Times that looked impossible, each with a picture of the way it took.
+  const clock = t => (t >= 3600 ? Math.floor(t / 3600) + ':' : '') + (t / 60 % 60).toFixed(2).padStart(t >= 3600 ? 5 : 1, '0');
+  function pathPicture(steps, facts) {
+    if (!Array.isArray(steps) || steps.length < 4 || !facts) return '';
+    const at = [];
+    let x = 0, y = 0;
+    for (let i = 0; i + 1 < steps.length; i += 2) { x += Number(steps[i]) / 10; y += Number(steps[i + 1]) / 10; at.push([x, y]); }
+    const xs = at.map(p => p[0]), ys = at.map(p => p[1]);
+    const low = a => a.reduce((m, v) => Math.min(m, v), Infinity) - 60, high = a => a.reduce((m, v) => Math.max(m, v), -Infinity) + 60;
+    const box = [low(xs), low(ys), high(xs) - low(xs), high(ys) - low(ys)].map(v => Math.round(v));
+    const solids = (facts.solids || []).map(s => { const [a, b, c, d] = s.map(Number); return `<rect x="${a}" y="${b}" width="${c}" height="${d}" fill="#444"/>`; }).join('');
+    const lines = at.slice(1).map((p, i) => { const q = at[i], far = Math.hypot(p[0] - q[0], p[1] - q[1]); return `<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${far > 60 ? '#f55' : '#8ff'}" stroke-width="3"/>`; }).join('');
+    const goal = Array.isArray(facts.goal) ? `<circle cx="${Number(facts.goal[0])}" cy="${Number(facts.goal[1]) - 20}" r="14" fill="none" stroke="#fd7" stroke-width="4"/>` : '';
+    return `<svg viewBox="${box.join(' ')}" style="width:100%;max-height:320px;background:#111;margin:8px 0" role="img" aria-label="The way this run took">${solids}${lines}${goal}</svg>`;
+  }
+  async function loadHeld() {
+    const { data, error } = await sb.rpc('admin_game_held');
+    if (error) { $('hmsg').textContent = 'Could not load: ' + error.message; return; }
+    $('hmsg').textContent = data.length ? `${data.length} time(s) to look at.` : 'Nothing held back.';
+    $('hqueue').innerHTML = data.map(r => `<div class="card hid" data-name="${esc(r.name)}" data-level="${esc(r.level)}" data-stamp="${esc(r.stamp)}">
+      <b>${esc(r.name)}</b> on ${esc(r.level)}: <b>${clock(Number(r.ticks))}</b> <span class="meta">${r.best ? 'best on the board ' + clock(Number(r.best)) : 'nobody else is on this board'}</span>
+      <p>Held because ${esc(r.reason)}.</p>${pathPicture(r.path, r.facts)}
+      <button data-hok="1">It is real, show it</button><button class="warn" data-hok="0">Keep it off</button></div>`).join('');
+  }
+  $('hqueue').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-hok]'); if (!b) return;
+    const c = b.closest('.card');
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_game_decide', { p_name: c.dataset.name, p_level: c.dataset.level, p_stamp: c.dataset.stamp, p_ok: b.dataset.hok === '1' });
+    if (error) { alert('Did not save: ' + error.message); b.disabled = false; return; }
+    loadHeld();
+  });
   async function loadVisits() {
     const { data, error } = await sb.rpc('admin_visits', { p_days: 30 });
     if (error) { $('vmsg').textContent = 'Could not load: ' + error.message; return; }
@@ -106,5 +138,5 @@
     table('plevels', ['Level', 'Runs', 'Finished', 'Finish rate', 'Falls per run', 'Hours'],
       d.levels.map(r => [r.level, num(r.tries), num(r.finishes), r.tries > 0 ? Math.round(100 * r.finishes / r.tries) + '%' : '', r.tries > 0 ? (r.falls / r.tries).toFixed(1) : '', hours(r.seconds)]));
   }
-  load(); loadImps(); loadGame(); loadPlay(); loadVisits();
+  load(); loadImps(); loadGame(); loadHeld(); loadPlay(); loadVisits();
 })();
