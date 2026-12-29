@@ -109,3 +109,6 @@
   load();
   document.addEventListener('visibilitychange', () => document.hidden || load());
 })();
+
+// Say so at the top once entries have closed.
+if (Date.now() >= Date.parse("2027-01-01T00:00:00-06:00")) document.getElementById("closed").hidden = false;

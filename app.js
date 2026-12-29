@@ -304,3 +304,6 @@
     load();
   })();
 })();
+
+// The $100 Challenge has an end date: take its notice down once it is over.
+for (const e of document.querySelectorAll("[data-until]")) if (Date.now() >= Date.parse(e.dataset.until)) e.remove();
