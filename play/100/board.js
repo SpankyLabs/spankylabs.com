@@ -5,6 +5,8 @@
   const MAKER = 'SPANKYMCCRACKEN';
   const AT_ONCE = 6;
   const FRESH = 120000;
+  // Goals to chase while there is room in the top 10. They are bosses, not players, and are always marked as goals.
+  const GOALS = [['The Imbalance', 17], ['Magma Wyrm', 19], ['Mirror Knight', 22], ['Frost Minotaur', 26], ['Rootmother', 32]].map(([name, minutes]) => ({ name, goal: true, ticks: minutes * 3600 }));
   const rows = document.getElementById('board-rows');
   const note = document.getElementById('board-note');
   let loadedAt = 0;
@@ -86,10 +88,14 @@
     const partial = others.filter((p) => p.count < all).sort((a, b) => b.count - a.count || a.ticks - b.ticks).slice(0, 10 - whole.length);
     rows.replaceChildren();
     if (maker) add('maker', '★', 'SpankyMcCracken', 'The time to beat, right now', clock(maker.ticks));
-    whole.forEach((p, i) => add('', String(i + 1), p.name, maker && p.ticks < maker.ticks ? 'Faster than SpankyMcCracken' : '', clock(p.ticks)));
-    if (!whole.length) add('part', '1', 'Nobody yet', `Finish all ${all} levels to take first place`, '–');
+    if (!whole.length) add('part', '1', 'This spot is open', `Finish all ${all} levels and it's yours`, '–');
+    let rank = 0;
+    for (const p of [...whole, ...GOALS.slice(0, 10 - whole.length)].sort((a, b) => a.ticks - b.ticks)) {
+      if (p.goal) add('goal', '', `Beat ${p.name}`, 'Goal time', clock(p.ticks));
+      else add('', String(++rank), p.name, maker && p.ticks < maker.ticks ? 'Faster than SpankyMcCracken' : '', clock(p.ticks));
+    }
     for (const p of partial) add('part', '', p.name, 'On the way', `${p.count} of ${all} levels`);
-    note.textContent = "Live from the game's leaderboards. Best times on every main level, added up.";
+    note.textContent = "Live from the game's leaderboards. Best times on every main level, added up." + (whole.length < 10 ? " Gold rows are goals, not players." : "");
   }
 
   async function load() {

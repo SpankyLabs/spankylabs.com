@@ -70,10 +70,12 @@
   // Topics come from the words in a post, so nobody has to file their idea.
   const TOPICS = [
     ['Food', /\b(food|hunger|hungry|meals?|lunch|dinner|farm\w*|garden\w*|grocer\w*|cook\w*)\b/i],
-    ['Health', /\b(health\w*|doctors?|hospitals?|medic\w*|mental|therap\w*|disab\w*|cancer|sick|addict\w*|sleep)\b/i],
+    ['Health', /\b(health\w*|doctors?|hospitals?|medic\w*|mental|cures?|disease\w*|vaccin\w*|therap\w*|disab\w*|cancer|sick|addict\w*|sleep)\b/i],
+    ['Energy', /\b(energy|fusion|solar|batter(?:y|ies)|nuclear|power grid|electricity)\b/i],
+    ['Science', /\b(science|scien\w*|research\w*|labs?|materials?|physics|biolog\w*|protein\w*|space|discover\w*)\b/i],
     ['Learning', /\b(school\w*|teach\w*|student\w*|learn\w*|tutor\w*|educat\w*|classrooms?|read(?:ing|ers?)|literacy)\b/i],
     ['Community', /\b(neighbou?r\w*|communit\w*|lonel\w*|volunteer\w*|friends?|elder\w*|grand(?:ma|pa|parents?)|famil\w*|us vs them)\b/i],
-    ['Planet', /\b(climate|plastic|ocean\w*|recycl\w*|energy|solar|pollut\w*|trees?|forests?|wildlife|water)\b/i],
+    ['Planet', /\b(climate|plastic|ocean\w*|recycl\w*|pollut\w*|trees?|forests?|wildlife|water)\b/i],
     ['Home & money', /\b(hous(?:e|es|ing)|homeless\w*|rent\w*|money|wealth\w*|debts?|jobs?|poverty|poor|tax\w*|income|budget\w*)\b/i],
     ['Getting around', /\b(bus(?:es)?|trains?|transit|rides?|cars?|bikes?|roads?|commut\w*)\b/i],
     ['Tools & tech', /\b(apps?|software|websites?|robots?|code|open data|3d print\w*)\b/i],
