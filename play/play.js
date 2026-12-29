@@ -3,13 +3,25 @@
 (async () => {
   const $ = id => document.getElementById(id);
   window.slTrack && window.slTrack('play');
+  // The trailer plays silently until someone asks for the sound. Then it starts over.
+  const film = $('film'), stage = $('stage'), sound = $('sound');
+  film.muted = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) film.controls = true;
+  else new IntersectionObserver(([e]) => { if (e.isIntersecting) film.play().catch(() => { film.controls = true; }); else if (film.muted) film.pause(); }).observe(film);
+  const label = () => { sound.textContent = film.muted ? 'Trailer with sound' : 'Mute trailer'; };
+  sound.addEventListener('click', () => {
+    film.muted = !film.muted;
+    if (!film.muted) { film.currentTime = 0; film.controls = true; film.play().catch(() => {}); }
+  });
+  film.addEventListener('volumechange', label);
+  const stopTrailer = () => { film.pause(); film.removeAttribute('src'); film.load(); film.remove(); stage.classList.remove('trailer'); };
   let game = '';
   try {
     const cfg = await (await fetch('/config.json', { cache: 'no-store' })).json();
     // Same-site path only, like /play/game/index.html
     if (typeof cfg.game === 'string' && /^\/[a-zA-Z0-9_\/.-]+$/.test(cfg.game) && !cfg.game.includes('..')) game = cfg.game;
   } catch {}
-  if (!game) { $('start').hidden = true; $('soon').hidden = false; return; }
+  if (!game) { stopTrailer(); $('start').hidden = true; $('soon').hidden = false; return; }
   // A shared level opens by itself: /play/?level=K7M4XQP2D
   const code = (new URLSearchParams(location.search).get('level') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (/^[2-9A-HJKLMNP-Z]{9}$/.test(code)) {
@@ -38,7 +50,9 @@
     frame.src = game;
     frame.title = 'Bipolar';
     frame.allow = 'fullscreen; autoplay; gamepad';
-    $('start').replaceWith(frame);
+    stopTrailer();
+    $('start').remove();
+    stage.append(frame);
     $('bar').hidden = false;
     frame.focus();
     window.slTrack && window.slTrack('game_start');

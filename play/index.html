@@ -30,6 +30,14 @@ p{margin:0 0 1em;max-width:62ch}
 .cta:hover{background:var(--acc-l)}
 .cta.alt{background:var(--ink)}
 .stage{position:relative;aspect-ratio:16/9;width:100%;border:3px solid var(--ink);background:#000 center/cover no-repeat;display:grid;place-items:end center;padding-bottom:4%}
+.top{margin:34px auto 0;text-align:center}.top h1{margin:0}.top p{margin:8px auto 0}
+main.band{padding-top:20px}
+/* The whole trailer fits on the screen with the Play button. The game itself gets the full width. */
+.stage.trailer{max-width:calc((100svh - 230px)*16/9);min-width:min(100%,560px);margin-inline:auto;padding:0}
+.stage video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center;margin-top:16px}
+.act #go{font-size:22px;padding:16px 38px;background:linear-gradient(90deg,#7fd6ff,#b98cff 50%,#ff9a4d)}
+.act small{flex-basis:100%;color:#cfcfcf;font-size:14px}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
 .stage .start{display:grid;gap:12px;justify-items:center;text-align:center;padding:20px;background:rgba(0,0,0,.78);box-shadow:0 0 0 10px rgba(0,0,0,.78)}
 .stage .start small{color:#cfcfcf;font-size:14px}
@@ -45,22 +53,24 @@ footer a{color:inherit}
 <body>
 <nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/" aria-current="page">Play</a><a href="/play/guides/">How to play</a><a href="/play/make/">Make a level</a><a href="/play/100/">Top 10</a></div></div></nav>
 <main class="band"><div class="wrap">
-  <h1>Play Bipolar free</h1>
-  <p>A fire and ice platformer where your temperature is your health and your power. By SpankyMcCracken and MinkyBoodle. No download, no account, no ads.</p>
-  <div class="stage cut" id="stage" style="background-image:url(/play/fire-and-ice.jpg)">
-    <div class="start" id="start">
-      <button class="cta cut" id="go" type="button">▶ Play now</button>
-      <small id="size">About a 56 MB download the first time. <span id="tip">Made for a controller. Keyboard works too: WASD or arrows, Space to jump.</span></small>
-    </div>
+  <div class="stage trailer cut" id="stage" style="background-image:url(/play/fire-and-ice.jpg)">
+    <video id="film" src="/play/trailer.mp4" poster="/play/trailer.jpg" muted loop playsinline preload="metadata" aria-label="The Bipolar trailer"></video>
     <div class="start" id="soon" hidden>
       <h2 style="margin:0">Coming soon</h2>
       <small>The game lands right here, free.</small>
     </div>
   </div>
+  <div class="act" id="start">
+    <button class="cta cut" id="go" type="button">▶ Play now</button>
+    <button class="cta cut alt" id="sound" type="button">Trailer with sound</button>
+    <small id="size">About a 56 MB download the first time. <span id="tip">Made for a controller. Keyboard works too: WASD or arrows, Space to jump.</span></small>
+  </div>
   <div class="bar" id="bar" hidden>
     <button class="cta cut alt" id="fs" type="button">Full screen</button>
     <small>Your progress saves in this browser. To keep it on every device, open Records, then Your name, and sign in with Google.</small>
   </div>
+  <div class="top"><h1>Play Bipolar free</h1>
+    <p>A fire and ice platformer where your temperature is your health and your power. By SpankyMcCracken and MinkyBoodle. Nothing to install, no account, no ads.</p></div>
   <section class="why make cut" data-until="2027-01-01T00:00:00-06:00">
     <h2>The $100 Challenge</h2>
     <p>Beat my time on the whole game before anyone else does, by December 31, 2026, and I'll send you $100. You have to be 18 or older and in the US for the money. Anyone can go for the top 10.</p>
