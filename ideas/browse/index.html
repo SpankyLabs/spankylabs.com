@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://auth.spankylabs.com wss://auth.spankylabs.com; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Browse ideas · Humanity's Best Ideas</title>
+<meta name="description" content="Open source ideas to make the world better. Search them, sort them, and help improve them.">
+<meta property="og:title" content="Humanity's Best Ideas: Help Save Humanity">
+<meta property="og:description" content="Spend 7 days with AI on a plan to make the world better. Post it by December 31.">
+<meta property="og:image" content="https://spankylabs.com/media/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="/nav.css" rel="stylesheet">
+<link href="/ideas/ideas.css" rel="stylesheet">
+</head>
+<body>
+<svg id="circuit" aria-hidden="true"></svg>
+<nav class="sn"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/ideas/">Humanity's Best Ideas</a><div class="links"><a href="/ideas/browse/" aria-current="page">Browse ideas</a><a href="/ideas/#post">Post yours</a><a href="/ideas/#how">How voting works</a></div><div id="acct"><button class="cta cut" id="nav-in" type="button">Sign in with Google</button><span id="nav-me" hidden><span class="dot"></span><a href="#me" id="nav-name" style="text-decoration:none"></a> <a href="#" id="nav-out">Sign out</a></span></div></div></nav>
+<main data-page="browse">
+<section class="band" id="ideas"><div class="wrap browse">
+  <div id="tools">
+    <h1>Browse ideas</h1>
+    <div class="finder">
+      <div class="line"><input type="search" id="q" placeholder="Search ideas, people, or who it helps" aria-label="Search ideas"><button class="pill" type="button" id="only-follow" aria-pressed="false" hidden>★ Following</button></div>
+      <div class="line scroll" id="sorts" role="group" aria-label="Sort"><span class="name">Sort</span>
+        <button class="pill" type="button" data-sort="votes">Most votes</button><button class="pill" type="button" data-sort="new">Newest</button><button class="pill" type="button" data-sort="talk">Most comments</button><button class="pill" type="button" data-sort="backers">Most backers</button><button class="pill" type="button" data-sort="quiet">Needs feedback</button><button class="pill" type="button" data-sort="random">Shuffle</button></div>
+      <div class="line scroll" id="topics" role="group" aria-label="Topic" hidden></div>
+    </div>
+    <p class="found" id="found" role="status"></p>
+  </div>
+  <div class="list" id="list"><div class="frame empty"><b>Loading the ideas…</b></div></div>
+  <button class="more cut" type="button" id="more" hidden>Show more</button>
+  <div class="detail" id="detail" hidden></div>
+</div></section>
+<section class="band" id="me" hidden><div class="wrap">
+  <h2>Your account</h2>
+  <p class="demo" style="margin-bottom:16px">Signed in as <b id="me-email"></b>. Only you can see this part.</p>
+  <div class="mine">
+    <div class="frame"><h3>Your idea</h3><div id="me-post"></div></div>
+    <div class="frame"><h3>Ideas you follow</h3><ul id="me-follows"></ul></div>
+    <div class="frame"><h3>Your votes</h3><div id="me-votes"></div></div>
+    <div class="frame"><h3>Your comments</h3><ul id="me-imps"></ul></div>
+  </div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Anything made with AI is built on humanity's collective knowledge, so it should be open source. Captain Of Your Own Ship, by The One The Only PseudoGod. · <a href="/terms.html" style="color:inherit">Terms and Rules</a> · <a href="/privacy.html" style="color:inherit">Privacy</a> · <a href="https://github.com/SpankyLabs/spankylabs.com" style="color:inherit" rel="noopener">Code (AGPL-3.0)</a> · Brand and art © 2026 SpankyLabs<p class="both">Also from SpankyLabs: <a href="/play/" style="color:inherit">Bipolar, a free video game</a></p></div></footer>
+
+<script src="/vendor/supabase-2.121.0.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p"></script>
+<script src="/track.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

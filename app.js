@@ -14,6 +14,10 @@
   if (wayBack) document.body.style.visibility = 'hidden';
   const goBack = isIn => { if (!isIn) localStorage.removeItem('bipolar-signin'); location.replace(wayBack + (isIn ? '?signed=in' : '')); };
 
+  // Two pages share this file: /ideas/ (what it is, the top ideas, posting) and /ideas/browse/ (every idea, and each one's own page).
+  const browsing = !!document.querySelector('main[data-page=browse]');
+  if (!browsing && !wayBack && /^#idea=/.test(location.hash)) { location.replace('/ideas/browse/' + location.hash); return; }
+
   // Circuit-board traces around the page, like the video.
   const svg = document.getElementById('circuit');
   function drawCircuit() {
@@ -38,7 +42,9 @@
   new ResizeObserver(drawCircuit).observe(document.documentElement);
 
   const Y = 2026;   // the one and only posting window
-  const $ = id => document.getElementById(id);
+  // Parts that are only on the other page become loose elements nobody sees.
+  const loose = {};
+  const $ = id => document.getElementById(id) || (loose[id] ||= document.createElement('label').appendChild(document.createElement('form')));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Only real https links, never javascript:, data: or look-alike tricks.
   const safe = u => { try { const x = new URL(u || ''); return x.protocol === 'https:' && !x.username && !x.password ? x.href : ''; } catch { return ''; } };
@@ -54,47 +60,98 @@
     $('cd-d').textContent = Math.floor(ms / 864e5); $('cd-h').textContent = Math.floor(ms / 36e5) % 24; $('cd-m').textContent = Math.floor(ms / 6e4) % 60;
     if (!open()) {
       $('due').textContent = "Posting closed for good on December 31, 2026. Humanity's Best Ideas is now a permanent record. Voting stays open indefinitely.";
+      $('sparks').hidden = true;
       for (const f of ['form', 'signin']) for (const el of $(f).elements) el.disabled = true;
       $('f-status').textContent = 'Posting closed for good at midnight on December 31, 2026.';
     }
   }
 
+  // ---- Finding ideas ----
+  // Topics come from the words in a post, so nobody has to file their idea.
+  const TOPICS = [
+    ['Food', /\b(food|hunger|hungry|meals?|lunch|dinner|farm\w*|garden\w*|grocer\w*|cook\w*)\b/i],
+    ['Health', /\b(health\w*|doctors?|hospitals?|medic\w*|mental|therap\w*|disab\w*|cancer|sick|addict\w*|sleep)\b/i],
+    ['Learning', /\b(school\w*|teach\w*|student\w*|learn\w*|tutor\w*|educat\w*|classrooms?|read(?:ing|ers?)|literacy)\b/i],
+    ['Community', /\b(neighbou?r\w*|communit\w*|lonel\w*|volunteer\w*|friends?|elder\w*|grand(?:ma|pa|parents?)|famil\w*|us vs them)\b/i],
+    ['Planet', /\b(climate|plastic|ocean\w*|recycl\w*|energy|solar|pollut\w*|trees?|forests?|wildlife|water)\b/i],
+    ['Home & money', /\b(hous(?:e|es|ing)|homeless\w*|rent\w*|money|wealth\w*|debts?|jobs?|poverty|poor|tax\w*|income|budget\w*)\b/i],
+    ['Getting around', /\b(bus(?:es)?|trains?|transit|rides?|cars?|bikes?|roads?|commut\w*)\b/i],
+    ['Tools & tech', /\b(apps?|software|websites?|robots?|code|open data|3d print\w*)\b/i],
+  ];
+  const topicsOf = p => p.topics ||= TOPICS.filter(([, re]) => re.test([p.title, p.what, p.helps].join(' '))).map(t => t[0]);
+  const SORTS = {
+    votes: () => 0,   // the list arrives in this order
+    new: (a, b) => b.created_at.localeCompare(a.created_at),
+    talk: (a, b) => (b.ideas || 0) - (a.ideas || 0),
+    backers: (a, b) => (b.backers || 0) - (a.backers || 0),
+    quiet: (a, b) => (a.ideas || 0) - (b.ideas || 0) || b.created_at.localeCompare(a.created_at),
+    random: (a, b) => a.dice - b.dice,
+  };
+  const PAGE = 24;
+  const ask = new URLSearchParams(browsing ? location.search : '');
+  let sort = Object.hasOwn(SORTS, ask.get('sort') || '') ? ask.get('sort') : 'votes', topic = ask.get('topic') || '', many = PAGE;
+  $('q').value = ask.get('q') || '';
+
   function shown() {
-    const q = $('q').value.trim().toLowerCase(), by = $('sort').value;
-    let out = list.filter(p => !q || [p.title, p.what, p.helps, p.name].join(' ').toLowerCase().includes(q));
-    if (onlyFollow) out = out.filter(p => follows.has(p.user_id));
-    const rank = new Map(list.map((p, i) => [p.user_id, i + 1]));
-    if (by === 'new') out = [...out].sort((a, b) => b.created_at.localeCompare(a.created_at));
-    if (by === 'ideas') out = [...out].sort((a, b) => (b.ideas || 0) - (a.ideas || 0) || (b.votes || 0) - (a.votes || 0));
-    return { out, rank };
+    const q = ($('q').value || '').trim().toLowerCase();
+    return list.filter(p => (!q || [p.title, p.what, p.helps, p.name].join(' ').toLowerCase().includes(q))
+      && (!topic || topicsOf(p).includes(topic)) && (!onlyFollow || follows.has(p.user_id))).sort(SORTS[sort]);
   }
 
-  function card(p, n) {
-    const self = me && p.user_id === me.id, on = mine.includes(p.user_id), f = follows.has(p.user_id);
-    const link = safe(p.link), src = safe(p.source);
-    return `<article class="post frame" data-u="${esc(p.user_id)}"><div class="rank">${n}</div><div>
-      <h3><a href="#idea=${esc(p.user_id)}">${esc(p.title)}</a></h3><p class="by">by ${esc(p.name)}</p>
-      <p>${esc(p.what)}</p><p class="helps">Helps: ${esc(p.helps)}</p>
-      <div class="links">${link ? `<a href="${esc(link)}" ${ext}>Try it</a>` : ''}${src ? `<a href="${esc(src)}" ${ext}>Full plan</a>` : ''}<a href="#idea=${esc(p.user_id)}">${plural(p.ideas || 0, 'improvement', 'improvements')}</a>${self ? '' : `<button class="follow" type="button" aria-pressed="${f}">${f ? '★ Following' : '☆ Follow'}</button><button class="report" type="button">Report</button>`}</div>
-      <div class="rep" hidden></div>
-    </div><div class="back"><div class="count">${p.votes || 0}<small>${p.votes === 1 ? 'vote' : 'votes'} · ${p.backers || 0} ${p.backers === 1 ? 'backer' : 'backers'}</small></div>
-      <button class="give cut${on ? ' on' : ''}" disabled title="Voting opens soon">${self ? 'Your idea' : on ? 'Backed ✓' : 'Vote soon'}</button></div></article>`;
+  const ideaUrl = u => `/ideas/browse/${browsing ? location.search : ''}#idea=${u}`;
+  function card(p) {
+    const n = p.place, f = follows.has(p.user_id), self = me && p.user_id === me.id;
+    return `<article class="idea frame" data-u="${esc(p.user_id)}"><span class="num${n <= 3 && p.votes ? ' top3' : ''}">${p.votes ? '#' + n : 'New'}</span>
+      <h3><a href="${esc(ideaUrl(p.user_id))}">${esc(p.title)}</a></h3><p class="by">by ${esc(p.name)}</p>
+      <p class="what">${esc(p.what)}</p><p class="helps">Helps: ${esc(p.helps)}</p>
+      <div class="foot"><span>${plural(p.votes || 0, 'vote', 'votes')}</span><span>${plural(p.ideas || 0, 'comment', 'comments')}</span>${self ? '<span class="follow">Yours</span>' : `<button class="follow" type="button" aria-pressed="${f}">${f ? '★ Following' : '☆ Follow'}</button>`}</div></article>`;
   }
 
   function render() {
-    if (!sb) { $('list').innerHTML = '<div class="frame empty"><b>The ideas are offline</b>Try again in a minute.</div>'; return; }
-    if (!list.length) { $('list').innerHTML = '<div class="frame empty"><b>No ideas yet</b>Be the first. <a href="#post">Post your idea</a>.</div>'; return; }
-    const { out, rank } = shown();
-    $('list').innerHTML = out.length ? out.map(p => card(p, rank.get(p.user_id))).join('')
-      : `<div class="frame empty"><b>Nothing matches</b>${onlyFollow ? 'Follow an idea and it shows up here.' : 'Try a different search.'}</div>`;
+    const say = (b, t) => { $('list').innerHTML = `<div class="frame empty"><b>${b}</b>${t}</div>`; $('more').hidden = true; $('found').textContent = ''; };
+    if (!sb) return say('The ideas are offline', 'Try again in a minute.');
+    if (!list.length) return say('No ideas yet', open() ? 'Be the first. <a href="/ideas/#post">Post your idea</a>.' : 'Nobody posted one.');
+    if (!browsing) {
+      $('list').innerHTML = list.slice(0, 3).map(card).join('');
+      $('top-title').textContent = list[0].votes ? 'Top ideas' : 'The ideas';
+      $('all').hidden = false; $('all').firstElementChild.textContent = list.length > 3 ? `Browse all ${list.length} ideas` : 'Browse the ideas';
+      return;
+    }
+    for (const b of document.querySelectorAll('[data-sort]')) b.setAttribute('aria-pressed', b.dataset.sort === sort);
+    const used = TOPICS.map(([t]) => [t, list.filter(p => topicsOf(p).includes(t)).length]).filter(t => t[1]);
+    $('topics').hidden = !used.length;
+    $('topics').innerHTML = '<span class="name">Topic</span>' + [['', list.length], ...used].map(([t, n]) => `<button class="pill topic" type="button" data-topic="${esc(t)}" aria-pressed="${t === topic}">${esc(t || 'All')} ${n}</button>`).join('');
+    const out = shown();
+    if (!out.length) return say('Nothing matches', onlyFollow ? 'Follow an idea and it shows up here.' : '<button class="pill" type="button" id="clear">Clear the search</button>');
+    $('found').textContent = out.length === list.length ? plural(list.length, 'idea', 'ideas') : `${out.length} of ${plural(list.length, 'idea', 'ideas')}`;
+    $('list').innerHTML = out.slice(0, many).map(card).join('');
+    $('more').hidden = out.length <= many;
   }
-  $('q').addEventListener('input', render);
-  $('sort').addEventListener('change', render);
-  $('only-follow').addEventListener('click', () => { onlyFollow = !onlyFollow; $('only-follow').setAttribute('aria-pressed', onlyFollow); render(); });
+
+  // What you picked stays in the address, so Back works and a view can be shared.
+  function pick() {
+    many = PAGE;
+    const u = new URLSearchParams();
+    if ($('q').value.trim()) u.set('q', $('q').value.trim());
+    if (sort !== 'votes') u.set('sort', sort);
+    if (topic) u.set('topic', topic);
+    history.replaceState(null, '', location.pathname + (String(u) && '?' + u) + location.hash);
+    render();
+  }
+  $('q').addEventListener('input', pick);
+  $('sorts').addEventListener('click', e => {
+    const b = e.target.closest('[data-sort]'); if (!b) return;
+    sort = b.dataset.sort; if (sort === 'random') for (const p of list) p.dice = Math.random();
+    pick();
+  });
+  $('topics').addEventListener('click', e => { const b = e.target.closest('[data-topic]'); if (b) { topic = b.dataset.topic; pick(); } });
+  $('more').addEventListener('click', () => { many += PAGE; render(); });
+  $('list').addEventListener('click', e => { if (e.target.id === 'clear') { $('q').value = ''; topic = ''; pick(); } });
+  $('only-follow').addEventListener('click', () => { onlyFollow = !onlyFollow; $('only-follow').setAttribute('aria-pressed', onlyFollow); many = PAGE; render(); });
 
   // Follow / unfollow, from a card or an idea page.
   async function toggleFollow(u) {
-    if (!me) { alert('Sign in with Google (top right) to follow ideas.'); return; }
+    if (!me) { google(null); return; }
     const was = follows.has(u);
     was ? follows.delete(u) : follows.add(u);
     const r = was ? await sb.from('follows').delete().eq('post_user', u).eq('year', Y) : await sb.from('follows').insert({ post_user: u, year: Y });
@@ -102,43 +159,47 @@
     render(); account(); if (openId === u) detail(u);
   }
 
-  // ---- One idea, with "How can I improve on this idea?" ----
-  let openId = null, imps = [];
+  // ---- One idea and its comments (the table is called improvements) ----
+  let openId = null, imps = [], saySort = 'top';
   async function detail(u) {
     const p = list.find(x => x.user_id === u);
     if (!p) { $('detail').innerHTML = '<a class="crumb" href="#ideas">← All ideas</a><div class="frame empty"><b>That idea is not here</b>It may have been removed.</div>'; return; }
     const r = await sb.from('improvements_ranked').select('*').eq('post_user', u).eq('year', Y).order('upvotes', { ascending: false }).order('created_at').limit(200);
+    if (openId !== u) return;
     imps = r.data || [];
+    if (saySort === 'new') imps.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const line = shown(), at = line.indexOf(p), prev = line[at - 1], next = line[at + 1];
     const self = me && me.id === u, f = follows.has(u), link = safe(p.link), src = safe(p.source);
     const md = me?.user_metadata || {};
-    $('detail').innerHTML = `<a class="crumb" href="#ideas">← All ideas</a>
-      <article class="frame" data-u="${esc(u)}"><h2 style="margin-bottom:4px">${esc(p.title)}</h2><p class="by" style="color:var(--dim)">by ${esc(p.name)} · #${list.indexOf(p) + 1} of ${list.length}</p>
+    $('detail').innerHTML = `<div class="walk"><a href="#ideas">← All ideas</a><span>${prev ? `<a href="#idea=${esc(prev.user_id)}">Previous</a>` : ''}${prev && next ? ' &nbsp; ' : ''}${next ? `<a href="#idea=${esc(next.user_id)}">Next idea →</a>` : ''}</span></div>
+      <article class="frame" data-u="${esc(u)}"><h2 style="margin-bottom:4px">${esc(p.title)}</h2><p class="by" style="color:var(--dim)">by ${esc(p.name)} ${p.votes ? `· #${p.place} of ${list.length}` : ''}</p>
         <p class="plan">${esc(p.what)}</p><p class="helps" style="font-weight:700">Helps: ${esc(p.helps)}</p>
         <div class="links" style="display:flex;flex-wrap:wrap;gap:16px;font-weight:700">${src ? `<a href="${esc(src)}" ${ext}>Read the full plan</a>` : ''}${link ? `<a href="${esc(link)}" ${ext}>Try it</a>` : ''}</div>
         <div class="acts"><span class="count" style="text-align:left">${p.votes || 0}<small>${p.votes === 1 ? 'vote' : 'votes'} · ${p.backers || 0} backers</small></span>
           <button class="give cut" disabled>${self ? 'Your idea' : 'Vote soon'}</button>
           ${self ? '' : `<button class="chip cut d-follow" type="button" aria-pressed="${f}">${f ? '★ Following' : '☆ Follow'}</button>`}
-          <button class="chip cut d-share" type="button">Copy link</button><span class="status" id="d-status"></span></div>
+          <button class="chip cut d-share" type="button">Copy link</button>${self ? '' : '<button class="report d-report" type="button">Report</button>'}<span class="status" id="d-status"></span></div><div class="rep" id="d-rep" hidden></div>
       </article>
-      <h2 style="margin-top:28px">How can I improve on this idea?</h2>
-      <p class="demo">Suggest a way to make it better. Upvote the suggestions you like: the best ones rise to the top. Upvotes are free.</p>
+      <div class="sayhead"><h2>${imps.length ? plural(imps.length, 'comment', 'comments') : 'Comments'}</h2>${imps.length > 1 ? ['top', 'new'].map(k => `<button class="pill say" type="button" data-say="${k}" aria-pressed="${saySort === k}">${k === 'top' ? 'Top' : 'Newest'}</button>`).join('') : ''}</div>
       <div class="imps" id="imps">${imps.length ? imps.map(i => {
         const mineI = me && i.user_id === me.id, on = upped.has(i.id);
-        return `<div class="imp" data-i="${i.id}"><button class="up${on ? ' on' : ''}" type="button" ${mineI ? 'disabled title="Your suggestion"' : ''} aria-pressed="${on}" aria-label="Upvote"><span>▲</span><b>${i.upvotes}</b></button>
+        return `<div class="imp" data-i="${i.id}"><button class="up${on ? ' on' : ''}" type="button" ${mineI ? 'disabled title="Your comment"' : ''} aria-pressed="${on}" aria-label="Upvote"><span>▲</span><b>${i.upvotes}</b></button>
           <div><p>${esc(i.body)}</p><span class="by">${esc(i.name)} · ${new Date(i.created_at).toLocaleDateString()}</span>
           ${mineI ? ' · <button class="report i-del" type="button">Delete</button>' : ' · <button class="report i-rep" type="button">Report</button>'}<div class="rep" hidden></div></div></div>`;
-      }).join('') : '<div class="frame empty"><b>No suggestions yet</b>Be the first to help make it better.</div>'}</div>
-      ${me ? `<form class="add frame" id="add"><label for="a-body">Your suggestion<textarea id="a-body" maxlength="600" required placeholder="What would make this idea work better, reach more people, or cost less?"></textarea></label>
+      }).join('') : '<div class="frame empty"><b>No comments yet</b>What would make this idea better?</div>'}</div>
+      ${me ? `<form class="add frame" id="add"><label for="a-body">Your comment<textarea id="a-body" maxlength="600" required placeholder="What do you think? What would make it better?"></textarea></label>
         <label for="a-name">Your name<input id="a-name" maxlength="60" required value="${esc((md.full_name || md.name || '').split(' ')[0])}"></label>
-        <div class="row"><button class="give cut" type="submit">Post suggestion</button><span class="status" id="a-status"></span></div></form>`
-        : '<p class="frame" style="margin-top:16px">Sign in with Google (top right) to suggest an improvement or upvote one.</p>'}`;
+        <div class="row"><button class="give cut" type="submit">Post comment</button><span class="status" id="a-status"></span></div></form>`
+        : '<p class="frame" style="margin-top:16px"><button class="give cut d-in" type="button">Sign in with Google to comment</button></p>'}`;
   }
 
   function route() {
     const m = location.hash.match(/^#idea=([0-9a-f-]{36})$/);
     openId = m ? m[1] : null;
+    if (!browsing) return;
     $('detail').hidden = !openId; $('list').hidden = !!openId; $('tools').hidden = !!openId;
-    if (openId && sb) { detail(openId); $('ideas').scrollIntoView(); }
+    if (openId) $('more').hidden = true; else render();
+    if (openId && sb) { detail(openId); scrollTo(0, 0); }
   }
   addEventListener('hashchange', route);
 
@@ -146,17 +207,20 @@
     const t = e.target.closest('button'); if (!t) return;
     if (t.classList.contains('d-follow')) return toggleFollow(openId);
     if (t.classList.contains('d-share')) { await navigator.clipboard?.writeText(location.href); $('d-status').textContent = 'Link copied.'; return; }
+    if (t.classList.contains('d-in')) return google(null);
+    if (t.dataset.say) { saySort = t.dataset.say; return detail(openId); }
+    if (t.classList.contains('d-report') || t.closest('#d-rep')) return reportIdea(t);
     const row = t.closest('.imp'); if (!row) return;
     const id = +row.dataset.i;
     if (t.classList.contains('up')) {
-      if (!me) { alert('Sign in with Google (top right) to upvote.'); return; }
+      if (!me) { google(null); return; }
       t.disabled = true;
       const r = upped.has(id) ? await sb.from('improvement_votes').delete().eq('improvement_id', id) : await sb.from('improvement_votes').insert({ improvement_id: id });
       if (!r.error) upped.has(id) ? upped.delete(id) : upped.add(id);
       return detail(openId);
     }
     if (t.classList.contains('i-del')) {
-      if (!confirm('Delete your suggestion? This cannot be undone.')) return;
+      if (!confirm('Delete your comment? This cannot be undone.')) return;
       await sb.from('improvements').delete().eq('id', id); await load(); return detail(openId);
     }
     const box = row.querySelector('.rep');
@@ -169,7 +233,7 @@
     if (t.classList.contains('i-send')) {
       const reason = box.querySelector('select').value; if (!reason) return;
       const { error } = await sb.from('improvement_reports').insert({ improvement_id: id, reason });
-      box.textContent = !error ? 'Thanks. Suggestions with several reports are hidden until reviewed.' : error.code === '23505' ? 'You already reported this. Thanks.' : 'That report did not send. Try again.';
+      box.textContent = !error ? 'Thanks. Comments with several reports are hidden until reviewed.' : error.code === '23505' ? 'You already reported this. Thanks.' : 'That report did not send. Try again.';
     }
   });
   $('detail').addEventListener('submit', async e => {
@@ -179,7 +243,7 @@
     if (/https?:\/\//i.test(name)) { $('a-status').textContent = 'No links in your name.'; return; }
     $('a-status').textContent = 'Posting…';
     const { error } = await sb.from('improvements').insert({ post_user: openId, year: Y, name, body });
-    if (error) { $('a-status').textContent = /too many/.test(error.message || '') ? 'You have posted a lot of suggestions today. Try again tomorrow.' : 'That did not post. Try again.'; return; }
+    if (error) { $('a-status').textContent = /too many/.test(error.message || '') ? 'You have posted a lot of comments today. Try again tomorrow.' : 'That did not post. Try again.'; return; }
     await load(); detail(openId);
   });
 
@@ -189,46 +253,46 @@
     if (!me) return;
     $('me-email').textContent = me.email || '';
     const t = u => list.find(p => p.user_id === u);
-    $('me-post').innerHTML = myPost ? `<p><a href="#idea=${esc(me.id)}"><b>${esc(myPost.title)}</b></a></p><p class="demo" style="margin:0">${t(me.id) ? `${t(me.id).votes} votes · ${plural(t(me.id).ideas || 0, 'improvement', 'improvements')}` : 'Hidden while reports are reviewed.'}</p>`
-      : `<p>You haven't posted yet.</p><p><a href="#post">Post your idea</a></p>`;
+    $('me-post').innerHTML = myPost ? `<p><a href="/ideas/browse/#idea=${esc(me.id)}"><b>${esc(myPost.title)}</b></a></p><p class="demo" style="margin:0">${t(me.id) ? `${t(me.id).votes} votes · ${plural(t(me.id).ideas || 0, 'comment', 'comments')}` : 'Hidden while reports are reviewed.'}</p>`
+      : `<p>You haven't posted yet.</p><p><a href="/ideas/#post">Post your idea</a></p>`;
     const fl = [...follows].map(t).filter(Boolean);
-    $('me-follows').innerHTML = fl.length ? fl.map(p => `<li><a href="#idea=${esc(p.user_id)}">${esc(p.title)}</a><br><span class="demo">${p.votes} votes · ${plural(p.ideas || 0, 'improvement', 'improvements')}</span></li>`).join('') : '<li>None yet. Tap ☆ Follow on any idea.</li>';
+    $('me-follows').innerHTML = fl.length ? fl.map(p => `<li><a href="/ideas/browse/#idea=${esc(p.user_id)}">${esc(p.title)}</a><br><span class="demo">${p.votes} votes · ${plural(p.ideas || 0, 'comment', 'comments')}</span></li>`).join('') : '<li>None yet. Tap ☆ Follow on any idea.</li>';
     const tot = {}; for (const v of myVotes) tot[v.post_user] = (tot[v.post_user] || 0) + v.dollars;
     const vk = Object.keys(tot);
-    $('me-votes').innerHTML = vk.length ? `<ul>${vk.map(u => `<li><a href="#idea=${esc(u)}">${esc(t(u)?.title || 'An idea')}</a>: ${plural(tot[u], 'vote', 'votes')} ($${tot[u]})</li>`).join('')}</ul>` : '<p>No votes yet. Paid voting opens soon.</p>';
+    $('me-votes').innerHTML = vk.length ? `<ul>${vk.map(u => `<li><a href="/ideas/browse/#idea=${esc(u)}">${esc(t(u)?.title || 'An idea')}</a>: ${plural(tot[u], 'vote', 'votes')} ($${tot[u]})</li>`).join('')}</ul>` : '<p>No votes yet. Paid voting opens soon.</p>';
     const r = await sb.from('improvements_ranked').select('id,post_user,body,upvotes').eq('user_id', me.id).order('created_at', { ascending: false }).limit(100);
     const mi = r.data || [];
-    $('me-imps').innerHTML = mi.length ? mi.map(i => `<li>${esc(i.body.slice(0, 120))}${i.body.length > 120 ? '…' : ''}<br><span class="demo">▲ ${i.upvotes} on <a href="#idea=${esc(i.post_user)}">${esc(t(i.post_user)?.title || 'an idea')}</a></span></li>`).join('') : '<li>None yet. Open any idea to suggest an improvement.</li>';
+    $('me-imps').innerHTML = mi.length ? mi.map(i => `<li>${esc(i.body.slice(0, 120))}${i.body.length > 120 ? '…' : ''}<br><span class="demo">▲ ${i.upvotes} on <a href="/ideas/browse/#idea=${esc(i.post_user)}">${esc(t(i.post_user)?.title || 'an idea')}</a></span></li>`).join('') : '<li>None yet. Open any idea to comment on it.</li>';
   }
 
-  $('list').addEventListener('click', e => { const b = e.target.closest('.follow'); if (b) toggleFollow(b.closest('.post').dataset.u); });
+  $('list').addEventListener('click', e => { const b = e.target.closest('.follow'); if (b) toggleFollow(b.closest('.idea').dataset.u); });
 
-  // Report: sign in first, pick a reason, send once.
-  $('list').addEventListener('click', async e => {
-    const btn = e.target.closest('.report, .rep-send, .rep-cancel'); if (!btn || btn.classList.contains('follow')) return;
-    const card = btn.closest('.post'), box = card.querySelector('.rep'), owner = card.dataset.u;
+  // Report an idea: sign in first, pick a reason, send once.
+  async function reportIdea(btn) {
+    const box = $('d-rep');
+    if (!me) { google(null); return; }
     if (btn.classList.contains('rep-cancel')) { box.hidden = true; box.innerHTML = ''; return; }
-    if (btn.classList.contains('report')) {
-      if (!me) { box.hidden = false; box.textContent = 'Sign in with Google (top right) to report a post.'; return; }
+    if (btn.classList.contains('d-report')) {
       box.hidden = false;
       box.innerHTML = `<select aria-label="Why are you reporting this?"><option value="">Why?</option>${REASONS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
-        <button class="give cut rep-send" type="button">Send report</button><button class="report rep-cancel" type="button">Cancel</button>`;
+        <button class="give cut" type="button">Send report</button><button class="report rep-cancel" type="button">Cancel</button>`;
       return;
     }
     const reason = box.querySelector('select').value;
     if (!reason) { box.querySelector('select').focus(); return; }
     btn.disabled = true;
-    const { error } = await sb.from('reports').insert({ post_user: owner, year: Y, reason });
+    const { error } = await sb.from('reports').insert({ post_user: openId, year: Y, reason });
     box.textContent = !error ? 'Thanks. We review every report, and posts with several reports are hidden until reviewed.'
       : error.code === '23505' ? 'You already reported this post. Thanks.'
       : /too many/.test(error.message || '') ? 'You have sent a lot of reports today. Try again tomorrow.'
       : 'That report did not send. Try again.';
-  });
+  }
 
   async function load() {
-    const { data, error } = await sb.from('harbor').select('*').eq('year', Y).order('votes', { ascending: false }).order('created_at').limit(100);
+    const { data, error } = await sb.from('harbor').select('*').eq('year', Y).order('votes', { ascending: false }).order('created_at').limit(1000);
     if (error) { $('list').innerHTML = '<div class="frame empty"><b>The ideas are slow to load</b>Refresh in a moment.</div>'; return; }
     list = data || [];
+    list.forEach((p, i) => { p.place = i + 1; p.dice = Math.random(); });
     if (me) {
       const [v, f, u] = await Promise.all([
         sb.from('votes').select('post_user,dollars').eq('year', Y),
@@ -245,6 +309,8 @@
     $('signin').hidden = !!user; $('form').hidden = !user;
     $('nav-in').hidden = !!user; $('nav-me').hidden = !user;
     if (!user) return;
+    const back = sessionStorage.getItem('goBack'); sessionStorage.removeItem('goBack');
+    if (!browsing && back?.startsWith('/ideas/browse/')) { location.replace(back); return; }
     const md = user.user_metadata || {};
     $('nav-name').textContent = (md.full_name || md.name || user.email || '').split(' ')[0] || 'Signed in';
     if (sessionStorage.getItem('goPost')) { sessionStorage.removeItem('goPost'); setTimeout(() => $('post').scrollIntoView({ behavior: 'smooth' }), 300); }
@@ -256,6 +322,7 @@
 
   function launched(p) {
     $('formTitle').textContent = 'Your idea is posted';
+    for (const k of ['sparks', 'see', 'post-note']) $(k).hidden = true;
     for (const k of ['name', 'title', 'what', 'helps', 'source', 'link']) { $('f-' + k).value = p[k] || ''; $('f-' + k).readOnly = true; }
     $('f-final').closest('label').hidden = true; $('f-save').hidden = true;
     $('f-status').textContent = p.hidden ? 'Your post is hidden while we review reports about it.' : 'Posts are final. Yours is in the permanent record.';
@@ -264,7 +331,9 @@
   async function google(statusEl) {
     if (!sb) return;
     if (statusEl) statusEl.textContent = 'Opening Google…';
-    sessionStorage.setItem('goPost', '1');
+    // Google comes back to the front page. From browsing, go back to the same idea; otherwise, on to the form.
+    if (browsing) sessionStorage.setItem('goBack', location.pathname + location.search + location.hash);
+    else sessionStorage.setItem('goPost', '1');
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
     if (error && statusEl) statusEl.textContent = 'Google sign-in did not start. Try again.';
   }
