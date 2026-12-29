@@ -43,6 +43,11 @@
     frame.focus();
     window.slTrack && window.slTrack('game_start');
   });
+  // The $100 page's Play button comes straight in.
+  if (location.hash === '#now') {
+    history.replaceState(null, '', location.pathname + location.search);
+    $('go').click();
+  }
   $('fs').addEventListener('click', () => {
     const el = $('stage');
     (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);

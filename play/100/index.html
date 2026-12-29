@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'self'; connect-src 'self' https://auth.spankylabs.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>The $100 Bipolar Challenge: Official Rules</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Beat my time, win $100 · Bipolar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -25,17 +25,30 @@
   #board .maker{background:linear-gradient(90deg,#10283d,#2b1746 50%,#43200f)} #board .maker .name{font-weight:700;color:#fff}
   #board .goal{background:#2a2108} #board .goal .time,#board .goal .name{color:#ffd27a}
   #board .part .time{color:#9a9a9a;font-weight:400}
+  .big{font-size:clamp(46px,11vw,84px);line-height:1;margin:0 0 14px}
+  .cta{display:inline-block;background:#a970ff;color:#000;font-weight:700;font-size:24px;text-decoration:none;padding:18px 40px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+  .cta:hover,.cta:focus-visible{background:#c9a8ff}
+  .hero{background:linear-gradient(#000b,#000d),url(/play/fire-and-ice.jpg) center/cover no-repeat;padding:48px 24px;margin:0 0 26px;text-align:center}
+  .hero p{margin:0 0 20px;font-size:19px} .hero small{display:block;margin-top:14px;color:#cfcfcf;font-size:15px}
+  details{margin-top:40px;border-top:1px solid #2c2c2c} summary{cursor:pointer;padding:16px 0;color:#9a9a9a}
 </style>
 </head>
 <body>
 <main>
-  <p><a href="/play/">← Play Bipolar</a></p>
-  <h1>The $100 Challenge</h1>
-  <p class="muted">Official Rules · Last updated December 28, 2026</p>
-
-  <p><b>Beat SpankyMcCracken's whole-game time in Bipolar. The first person to do it by December 31, 2026 wins $100.</b></p>
-  <p id="closed" hidden><b>Entries closed on December 31, 2026.</b> You can still race for the top 10.</p>
-  <p>The time to beat is live: it is SpankyMcCracken's own total, at the top of the board below, and it drops whenever he gets faster. It is free to enter, and nothing you buy, share or follow changes your chances. This is a contest of skill. No luck is involved.</p>
+  <section class="hero">
+    <h1 class="big">Beat my time.<br>Win $100.</h1>
+    <p>First person to beat me by December 31 gets it.</p>
+    <a class="cta" href="/play/#now">▶ Play free</a>
+    <small>Runs in your browser. No account needed.</small>
+  </section>
+  <p id="closed" hidden><b>The $100 is over, it ended December 31, 2026.</b> You can still race for the top 10.</p>
+  <ol>
+    <li><b>Play.</b> Pick a name in the game so your times get saved.</li>
+    <li><b>Beat my total</b> across all 53 main levels. The game adds it up for you.</li>
+    <li><b>Send me a quick video</b> of your Leaderboards page: <a href="mailto:spankylabsgamedev@gmail.com?subject=The%20%24100%20Challenge">spankylabsgamedev@gmail.com</a></li>
+  </ol>
+  <p class="muted">That's it. Anyone can play. To win the money you have to be 18 or older and in the US. No bots. And I keep playing, so my time might drop.</p>
+  <p class="muted">– SpankyMcCracken</p>
 
   <section id="board" aria-labelledby="board-title">
     <h2 id="board-title">Whole-game top 10</h2>
@@ -43,6 +56,12 @@
     <ol id="board-rows"></ol>
     <noscript><p>Turn on JavaScript to see the live times. They are also in the game, under Records.</p></noscript>
   </section>
+
+  <details id="rules">
+  <summary>The full official rules</summary>
+  <p class="muted">Official Rules · Last updated December 28, 2026</p>
+  <p><b>Beat SpankyMcCracken's whole-game time in Bipolar. The first person to do it by December 31, 2026 wins $100.</b></p>
+  <p>The time to beat is live: it is SpankyMcCracken's own total, at the top of the board below, and it drops whenever he gets faster. It is free to enter, and nothing you buy, share or follow changes your chances. This is a contest of skill. No luck is involved.</p>
 
   <h2>What counts</h2>
   <ul>
@@ -118,6 +137,7 @@
 
   <h2>Questions</h2>
   <p>Email <a href="mailto:spankylabsgamedev@gmail.com">spankylabsgamedev@gmail.com</a>.</p>
+  </details>
 </main>
 <script src="board.js"></script>
 </body>
