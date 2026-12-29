@@ -1,8 +1,8 @@
 // The ten fastest whole-game times: each player's best on every main level, added up from the game's own leaderboards.
-// index.levels.json comes with each version of the game, so this always asks for the levels as they are now.
+// The database adds them up (supabase/016_game_totals.sql). If it cannot, this does, from the fifty fastest on each level.
+// index.levels.json comes with each version of the game, so that asks for the levels as they are now.
 (() => {
   const MAKER = 'SPANKYMCCRACKEN';
-  const GOAL = 39087; // 10:51.45, the frozen time to beat in the rules, in sixtieths of a second.
   const AT_ONCE = 6;
   const FRESH = 120000;
   const rows = document.getElementById('board-rows');
@@ -42,6 +42,23 @@
   }
 
   async function getTotals() {
+    try {
+      const site = await (await fetch('/config.json', { cache: 'no-cache' })).json();
+      const answer = await fetch(`${site.url}/rest/v1/rpc/game_totals`, {
+        method: 'POST', headers: { apikey: site.anonKey, 'Content-Type': 'application/json' }, body: '{}' });
+      const sums = answer.ok ? await answer.json() : null;
+      if (sums && sums.levels > 0) {
+        const all = sums.levels;
+        const maker = sums.maker ? [{ name: MAKER, count: all, ticks: sums.maker }] : [];
+        return { all, players: [...maker, ...sums.whole.map((p) => ({ ...p, count: all })), ...sums.part.map((p, i) => ({ name: p.name, count: p.done, ticks: i }))] };
+      }
+    } catch (err) {
+      console.warn(err);
+    }
+    return addUp();
+  }
+
+  async function addUp() {
     const [site, levels] = await Promise.all(['/config.json', '/play/game/index.levels.json'].map(async (file) => {
       const answer = await fetch(file, { cache: 'no-cache' });
       if (!answer.ok) throw new Error(`${file} ${answer.status}`);
@@ -68,17 +85,8 @@
     const whole = others.filter((p) => p.count === all).sort((a, b) => a.ticks - b.ticks).slice(0, 10);
     const partial = others.filter((p) => p.count < all).sort((a, b) => b.count - a.count || a.ticks - b.ticks).slice(0, 10 - whole.length);
     rows.replaceChildren();
-    if (maker) add('maker', '★', 'SpankyMcCracken', 'Made the game. This is the time right now.', clock(maker.ticks));
-    const goal = () => add('goal', '$100', 'Time to beat', 'Frozen for the whole contest', clock(GOAL));
-    let isGoalShown = false;
-    whole.forEach((p, i) => {
-      if (!isGoalShown && p.ticks >= GOAL) {
-        goal();
-        isGoalShown = true;
-      }
-      add('', String(i + 1), p.name, '', clock(p.ticks));
-    });
-    if (!isGoalShown) goal();
+    if (maker) add('maker', '★', 'SpankyMcCracken', 'The time to beat, right now', clock(maker.ticks));
+    whole.forEach((p, i) => add('', String(i + 1), p.name, maker && p.ticks < maker.ticks ? 'Faster than SpankyMcCracken' : '', clock(p.ticks)));
     if (!whole.length) add('part', '1', 'Nobody yet', `Finish all ${all} levels to take first place`, '–');
     for (const p of partial) add('part', '', p.name, 'On the way', `${p.count} of ${all} levels`);
     note.textContent = "Live from the game's leaderboards. Best times on every main level, added up.";
