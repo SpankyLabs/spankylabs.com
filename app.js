@@ -270,8 +270,8 @@
   }
   $('signin').addEventListener('submit', e => { e.preventDefault(); google($('s-status')); });
   $('nav-in').addEventListener('click', () => google(null));
-  $('nav-out').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/'; });
-  $('signout').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/'; });
+  $('nav-out').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/ideas/'; });
+  $('signout').addEventListener('click', async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/ideas/'; });
 
   $('form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -293,7 +293,7 @@
   window.slTrack && window.slTrack('home');
   (async () => {
     try {
-      const cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
+      const cfg = await (await fetch('/config.json', { cache: 'no-store' })).json();
       const fv = safe(cfg.fullVideo); if (fv) { $('full-video').href = fv; $('full-video').hidden = false; }
       sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
     } catch (e) { if (wayBack) goBack(false); render(); return; }

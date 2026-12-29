@@ -1,0 +1,17 @@
+/* The bar at the top of each section. The game and the ideas each have their own, and neither links to the other's pages. */
+nav.sn{position:sticky;top:0;z-index:5;background:#000;border-bottom:3px solid #fff;padding:10px max(5vw,16px);font:700 16px/1.3 Archivo,"Helvetica Neue",Arial,sans-serif}
+nav.sn .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;max-width:1100px;margin:0 auto;padding:0}
+nav.sn a{color:#fff;text-decoration:none}
+nav.sn .home{display:flex;margin-right:-8px;opacity:.75}
+nav.sn .home:hover,nav.sn .home:focus-visible{opacity:1}
+nav.sn .home img{display:block;width:34px;height:34px}
+nav.sn .name{font:400 25px/1 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;margin-right:auto}
+nav.sn .links{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+nav.sn .links a{padding:7px 0;border-bottom:3px solid transparent}
+nav.sn .links a:hover{border-color:#777}
+nav.sn .links a[aria-current]{border-color:currentColor}
+nav.sn.game{border-image:linear-gradient(90deg,#58c8ff,#a970ff 50%,#ff8a3c) 1}
+nav.sn.game .name{letter-spacing:.06em;background:linear-gradient(90deg,#7fd6ff,#b98cff 50%,#ff9a4d);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.sn a:focus-visible{outline:3px solid #a970ff;outline-offset:3px}
+@media(max-width:620px){nav.sn{position:static;font-size:15px}nav.sn .links{order:3;width:100%;gap:4px 18px}nav.sn .name{font-size:22px}}
+.both{border-top:1px solid #333;margin-top:18px;padding-top:18px}

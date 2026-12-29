@@ -13,6 +13,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="/nav.css" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#fff;--acc:#a970ff;--acc-l:#c9a8ff}
 *{box-sizing:border-box}
@@ -22,11 +23,6 @@ a{color:var(--acc-l)}
 h1,h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0 0 .35em}
 h1{font-size:clamp(38px,6vw,60px)}h2{font-size:clamp(28px,3.6vw,40px)}
 p{margin:0 0 1em;max-width:62ch}
-nav{border-bottom:3px solid var(--ink);position:sticky;top:0;background:#000;z-index:5}
-nav .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:12px max(5vw,16px)}
-nav .brand{display:flex;align-items:center;gap:10px;font-family:Anton,Impact,sans-serif;font-size:24px;color:var(--ink);text-decoration:none}
-nav .brand img{width:34px;height:34px}
-nav a{color:var(--ink)}
 .wrap{max-width:1100px;margin:0 auto}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .cut{--c:18px;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
@@ -58,7 +54,7 @@ textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid va
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="/"><img src="/logo-64.png" alt="" width="34" height="34">SpankyLabs</a><a href="/play/">Play Bipolar</a></div></nav>
+<nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/">Play</a><a href="/play/guides/">How to play</a><a href="/play/make/" aria-current="page">Make a level</a><a href="/play/100/">Top 10</a></div></div></nav>
 <main class="band"><div class="wrap">
   <h1>Make a level with AI</h1>
   <p>Describe a level in your own words. Your AI writes it, you beat it, and everyone gets to try. It works with Claude, or any other AI you can chat with. Nothing to install.</p>
@@ -98,7 +94,7 @@ textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid va
     <p>A level is plain text: a list of floors, moths, mirrors and drones with their places. It can never contain or run code. <a href="level-guide.md">Read the guide your AI gets</a>.</p>
   </section>
 </div></main>
-<footer class="band"><div class="wrap">© 2026 SpankyLabs · <a href="/terms.html">Terms and Rules</a> · <a href="/privacy.html">Privacy</a></div></footer>
+<footer class="band"><div class="wrap">© 2026 SpankyLabs · <a href="/terms.html">Terms and Rules</a> · <a href="/privacy.html">Privacy</a><p class="both">SpankyLabs makes two separate things: this game, and <a href="/ideas/">Humanity's Best Ideas</a>, open source plans to make the world better.</p></div></footer>
 <script src="make.js"></script>
 </body>
 </html>

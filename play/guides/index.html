@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://auth.spankylabs.com; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>How to Play Bipolar · SpankyLabs</title>
+<meta name="description" content="Short videos that show how to play Bipolar: skating, rebounding, temperature, charged shots and more.">
+<meta property="og:title" content="How to Play Bipolar · SpankyLabs">
+<meta property="og:description" content="One move at a time, in 30 seconds each. Learn to skate.">
+<meta property="og:image" content="https://spankylabs.com/play/fire-and-ice.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="/nav.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff;--acc:#a970ff;--acc-l:#c9a8ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc-l)}
+h1,h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(38px,6vw,60px)}h2{font-size:clamp(28px,3.6vw,40px)}
+p{margin:0 0 1em;max-width:62ch}
+.wrap{max-width:1100px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.cut{--c:18px;clip-path:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c))}
+.cta{display:inline-block;background:var(--acc);color:#000;font-weight:700;text-decoration:none;padding:14px 26px;font-size:18px;border:0;cursor:pointer;font-family:inherit}
+.cta:hover{background:var(--acc-l)}
+.cta.alt{background:var(--ink)}
+.stage{position:relative;aspect-ratio:16/9;width:100%;border:3px solid var(--ink);background:#000 center/cover no-repeat;display:grid;place-items:end center;padding-bottom:4%}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.stage .start{display:grid;gap:12px;justify-items:center;text-align:center;padding:20px;background:rgba(0,0,0,.78);box-shadow:0 0 0 10px rgba(0,0,0,.78)}
+.stage .start small{color:#cfcfcf;font-size:14px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.bar small{color:#aaa}
+.why{border:3px solid var(--ink);padding:22px;margin-top:28px;display:grid;gap:6px}
+.why .go{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.why.make{border-color:var(--acc);background:#160b26}
+footer{color:#aaa;font-size:14px}
+footer a{color:inherit}
+.lead{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin:28px 0 44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 20px;margin:20px 0 44px}
+.card{display:grid;gap:10px;align-content:start}
+.card h3{margin:0}.lead h2{margin:0 0 12px}
+.card h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.card p{margin:0;color:#cfcfcf;font-size:16px}
+.card a{font-weight:700;font-size:15px}
+.clip{position:relative;display:block;width:100%;padding:0;border:3px solid var(--ink);background:#0b0716;cursor:pointer;aspect-ratio:9/16;overflow:hidden;font:inherit;color:inherit}
+.clip video{width:100%;height:100%;object-fit:cover;display:block}
+.clip .tag{position:absolute;left:10px;bottom:10px;background:#000;border:2px solid var(--ink);padding:5px 10px;font-weight:700;font-size:14px}
+.clip:hover .tag,.clip:focus-visible .tag{background:var(--ink);color:#000}
+.clip.on .tag{display:none}
+:focus-visible{outline:3px solid var(--acc-l);outline-offset:3px}
+.keys{border-collapse:collapse;width:100%;max-width:760px;margin:14px 0 44px}
+.keys th,.keys td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid #3a3a3a;vertical-align:top}
+.keys th{color:#aaa;font-size:14px}
+.keys td:first-child{font-weight:700}
+.scroll{overflow-x:auto}
+.race{display:grid;gap:12px;margin:18px 0 22px;max-width:520px}
+.race div{display:grid;grid-template-columns:92px 1fr 52px;gap:12px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+.race i{display:block;height:18px;background:#5a5a5a}
+.race .best i{background:var(--acc)}
+@media(max-width:640px){.lead{grid-template-columns:1fr}.lead .clip{max-width:300px}}
+</style>
+</head>
+<body>
+<nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/">Play</a><a href="/play/guides/" aria-current="page">How to play</a><a href="/play/make/">Make a level</a><a href="/play/100/">Top 10</a></div></div></nav>
+<main class="band"><div class="wrap">
+  <h1>How to play Bipolar</h1>
+  <p>One move at a time, about 30 seconds each. The buttons in every video are the real ones, pressed in the real game.</p>
+  <section class="lead" id="lead"></section>
+  <h2>Every lesson</h2>
+  <div class="grid" id="grid"></div>
+  <h2>The buttons</h2>
+  <p>Bipolar is made for a controller, and that is how it feels best. The keyboard works too.</p>
+  <div class="scroll"><table class="keys">
+    <thead><tr><th>Move</th><th>Controller</th><th>Keyboard</th><th>Good to know</th></tr></thead>
+    <tbody>
+      <tr><td>Move</td><td>Left stick</td><td>A and D, or arrows</td><td>Down and jump drops through thin platforms</td></tr>
+      <tr><td>Jump</td><td>A</td><td>Space or Z</td><td>Hold it to go higher</td></tr>
+      <tr><td>Dash</td><td>Right trigger</td><td>K or C</td><td>Hold it to sprint</td></tr>
+      <tr><td>Shoot</td><td>X</td><td>J or X</td><td>Hold it to charge</td></tr>
+      <tr><td>Rebound</td><td>B</td><td>L or S</td><td>Hold it, aim, let go</td></tr>
+    </tbody>
+  </table></div>
+  <section class="why make cut">
+    <h2>Now try it</h2>
+    <p>Free in your browser. No download, no account.</p>
+    <div class="go"><a class="cta cut" href="/play/#now">Play now</a><a class="cta cut alt" href="https://www.youtube.com/@SpankyMcCracken" target="_blank" rel="noopener">More on YouTube</a></div>
+  </section>
+</div></main>
+<footer class="band"><div class="wrap">© 2026 SpankyLabs · <a href="/terms.html">Terms and Rules</a> · <a href="/privacy.html">Privacy</a> · Music credits are shown in the game.<p class="both">SpankyLabs makes two separate things: this game, and <a href="/ideas/">Humanity's Best Ideas</a>, open source plans to make the world better.</p></div></footer>
+<script src="/track.js"></script>
+<script src="/play/guides/guides.js"></script>
+</body>
+</html>

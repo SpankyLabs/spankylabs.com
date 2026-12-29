@@ -7,7 +7,7 @@
   const cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { flowType: 'pkce', persistSession: true } });
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { $('msg').innerHTML = 'Sign in on the <a href="/">main page</a> first.'; return; }
+  if (!session) { $('msg').innerHTML = 'Sign in on the <a href="/ideas/">ideas page</a> first.'; return; }
   const { data: isAdmin } = await sb.rpc('is_admin');
   if (!isAdmin) { $('msg').textContent = 'This page is only for the site owner.'; return; }
 
