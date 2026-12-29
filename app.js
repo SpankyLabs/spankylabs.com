@@ -83,7 +83,7 @@
 
   function render() {
     if (!sb) { $('list').innerHTML = '<div class="frame empty"><b>The ideas are offline</b>Try again in a minute.</div>'; return; }
-    if (!list.length) { $('list').innerHTML = '<div class="frame empty"><b>No ideas yet</b>Be the first. <a href="#post">Post your one thing</a>.</div>'; return; }
+    if (!list.length) { $('list').innerHTML = '<div class="frame empty"><b>No ideas yet</b>Be the first. <a href="#post">Post your idea</a>.</div>'; return; }
     const { out, rank } = shown();
     $('list').innerHTML = out.length ? out.map(p => card(p, rank.get(p.user_id))).join('')
       : `<div class="frame empty"><b>Nothing matches</b>${onlyFollow ? 'Follow an idea and it shows up here.' : 'Try a different search.'}</div>`;
@@ -190,7 +190,7 @@
     $('me-email').textContent = me.email || '';
     const t = u => list.find(p => p.user_id === u);
     $('me-post').innerHTML = myPost ? `<p><a href="#idea=${esc(me.id)}"><b>${esc(myPost.title)}</b></a></p><p class="demo" style="margin:0">${t(me.id) ? `${t(me.id).votes} votes · ${plural(t(me.id).ideas || 0, 'improvement', 'improvements')}` : 'Hidden while reports are reviewed.'}</p>`
-      : `<p>You haven't posted yet.</p><p><a href="#post">Post your one idea</a></p>`;
+      : `<p>You haven't posted yet.</p><p><a href="#post">Post your idea</a></p>`;
     const fl = [...follows].map(t).filter(Boolean);
     $('me-follows').innerHTML = fl.length ? fl.map(p => `<li><a href="#idea=${esc(p.user_id)}">${esc(p.title)}</a><br><span class="demo">${p.votes} votes · ${plural(p.ideas || 0, 'improvement', 'improvements')}</span></li>`).join('') : '<li>None yet. Tap ☆ Follow on any idea.</li>';
     const tot = {}; for (const v of myVotes) tot[v.post_user] = (tot[v.post_user] || 0) + v.dollars;
@@ -285,7 +285,7 @@
     $('f-save').disabled = true; $('f-status').textContent = 'Posting…';
     const row = { user_id: me.id, year: Y, name: v('f-name'), title: v('f-title'), what: v('f-what'), helps: v('f-helps'), source: safe(v('f-source')), link: v('f-link') ? safe(v('f-link')) : '' };
     const { error } = await sb.from('posts').insert(row);
-    if (error) { $('f-status').textContent = error.code === '23505' ? 'You already posted your one idea.' : 'That did not save. Check the boxes and try again.'; $('f-save').disabled = false; return; }
+    if (error) { $('f-status').textContent = error.code === '23505' ? 'You already posted your idea.' : 'That did not save. Check the boxes and try again.'; $('f-save').disabled = false; return; }
     myPost = row; launched(row); load();
   });
 
