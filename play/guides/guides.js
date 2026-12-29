@@ -3,6 +3,9 @@
 const LESSONS = [
   { id: "02_skating", title: "Skating", line: "Jump, tap dash, land, jump again. The fastest way to cross flat ground.", yt: "" },
   { id: "01_the_buttons", title: "The buttons", line: "Everything Kelvin can do, one button at a time.", yt: "" },
+  { id: "14_flow_state", title: "Flow State", line: "Hold X and let go: one shot goes through everything in line. Your fastest sprint, too.", yt: "" },
+  { id: "15_ice_state", title: "Ice State", line: "Freeze enemies and waterfalls, then climb them. Skate across water.", yt: "" },
+  { id: "16_fire_state", title: "Fire State", line: "Burn thorns, blast into the air, and hold dash to go straight through enemies.", yt: "" },
   { id: "03_skate_on_water", title: "Run on water", line: "Holding dash burns your ice until you sink. Skating uses none of it.", yt: "" },
   { id: "04_temperature", title: "Temperature", line: "Your health and your power are the same bar. Stay off both ends.", yt: "" },
   { id: "05_rebounding", title: "Rebounding", line: "Hold B near anything that glows, aim, and let go.", yt: "" },
