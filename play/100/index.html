@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'self'; connect-src 'self' https://auth.spankylabs.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>The $100 Bipolar Challenge: Official Rules</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,16 @@
   h1{font-size:44px;margin:0 0 4px} h2{font-size:24px;margin:36px 0 6px}
   a{color:#fff} .muted{color:#9a9a9a} li{margin-bottom:6px}
   ol li{margin-bottom:6px}
+  #board{margin:28px 0 8px;border:1px solid #2c2c2c;border-radius:10px;overflow:hidden}
+  #board h2{margin:0;padding:14px 16px 0} #board>p{margin:0;padding:2px 16px 14px;font-size:15px}
+  #board ol{list-style:none;margin:0;padding:0}
+  #board li{display:flex;gap:12px;align-items:baseline;margin:0;padding:10px 16px;border-top:1px solid #222}
+  #board .rank{width:2.2em;color:#9a9a9a;flex:none} #board .name{flex:1;min-width:0;overflow-wrap:anywhere}
+  #board .time{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #board small{display:block;color:#9a9a9a;font-size:14px;line-height:1.35}
+  #board .maker{background:linear-gradient(90deg,#10283d,#2b1746 50%,#43200f)} #board .maker .name{font-weight:700;color:#fff}
+  #board .goal{background:#2a2108} #board .goal .time,#board .goal .name{color:#ffd27a}
+  #board .part .time{color:#9a9a9a;font-weight:400}
 </style>
 </head>
 <body>
@@ -25,6 +35,13 @@
 
   <p><b>Beat SpankyMcCracken's whole-game time in Bipolar. The first person to do it wins $100.</b></p>
   <p>The time to beat is <b>10:51.45</b>. It is free to enter, and nothing you buy, share or follow changes your chances. This is a contest of skill. No luck is involved.</p>
+
+  <section id="board" aria-labelledby="board-title">
+    <h2 id="board-title">Whole-game top 10</h2>
+    <p class="muted" id="board-note" role="status">Straight from the game's leaderboards.</p>
+    <ol id="board-rows"></ol>
+    <noscript><p>Turn on JavaScript to see the live times. They are also in the game, under Records.</p></noscript>
+  </section>
 
   <h2>What counts</h2>
   <ul>
@@ -101,5 +118,6 @@
   <h2>Questions</h2>
   <p>Email <a href="mailto:spankylabsgamedev@gmail.com">spankylabsgamedev@gmail.com</a>.</p>
 </main>
+<script src="board.js"></script>
 </body>
 </html>
