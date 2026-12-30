@@ -73,6 +73,17 @@ main{max-width:1100px;margin:-26px auto 0;padding:0 22px 90px;position:relative;
 #level-rows .who{color:color-mix(in srgb,var(--world) 55%,#fff);font-weight:700}
 #level-rows .who small{font-weight:400}
 
+/* Pinning someone puts their times side by side. */
+.pin{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:92px;min-height:36px;padding:4px 8px;background:none;border:2px solid #3a3357;border-radius:8px;color:#c9c3dc;font-size:15px}
+.pin svg{width:18px;height:18px;fill:currentColor} .pin:hover{border-color:#ffe07a;color:#ffe07a}
+.pin[aria-pressed=true]{background:#ffe07a;border-color:#ffe07a;color:#07060d;font-weight:700}
+#rows .pinned{box-shadow:inset 4px 0 #ffe07a}
+#pins{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:4px 24px 8px;position:sticky;top:0;background:#0f0c1b}
+#pins button{width:150px;background:none;border:0;padding:4px 0;color:#ffe07a;font-size:14px;font-weight:700;text-align:right;line-height:1.2;overflow-wrap:anywhere}
+#pins button span{margin-left:6px;color:#a49dbd} #pins button:hover span{color:#fff}
+#pins p{margin:0;order:-1;margin-right:auto;color:#a49dbd;font-size:15px}
+.cells{display:flex;gap:8px} .cells .time{width:150px} .cells .best{color:#7fe6b0} .cells .none{color:#a49dbd;font-weight:400}
+
 @media(max-width:820px){
   .hero{min-height:0} .hall{width:46vw;right:-9vw;top:8px;opacity:.75} .words{padding:36px 18px 60px} .hero p{max-width:17em}
   main{grid-template-columns:minmax(0,1fr);padding:0 14px 70px;gap:14px}
@@ -81,5 +92,8 @@ main{max-width:1100px;margin:-26px auto 0;padding:0 22px 90px;position:relative;
   #tree{display:none} #browse[aria-expanded=true]+#tree{display:grid}
   #rows li,#level-rows button{padding:11px 14px;gap:10px} .banner{padding:18px 16px 14px} #levels h3{padding:0 16px 6px}
   #board{scroll-margin-top:8px}
-  .first{font-size:20px}  .rank{width:34px}
+  .first{font-size:20px} .first .who{font-size:16px;letter-spacing:-.02em}  .rank{width:34px}
+  .pin{width:40px;padding:4px} .pin span{display:none}
+  #pins{padding:4px 14px 8px;flex-wrap:wrap} #pins p{width:100%} #pins button{flex:1;width:auto;font-size:13px;letter-spacing:-.02em}
+  #level-rows button:has(.cells){flex-direction:column;align-items:stretch;gap:2px} .cells .time{flex:1;width:auto}
 }

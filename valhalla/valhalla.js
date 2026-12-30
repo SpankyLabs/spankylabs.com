@@ -14,6 +14,17 @@
   let modes = [];
   let mode;
   let looking = 0;
+  // Up to three players or bots, whose times are shown side by side on every level. Kept in this browser only.
+  const MOST_PINS = 3;
+  let pins = [];
+  try { pins = JSON.parse(localStorage.getItem('valhalla-pins') || '[]').filter((p) => typeof p === 'string').slice(0, MOST_PINS); } catch { /* Private windows may refuse. */ }
+  const BOT = 'bot:';
+  const pinName = (id) => id.startsWith(BOT) ? BOTS[id.slice(BOT.length)] || 'A bot' : shown(id);
+  function pin(id) {
+    pins = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id].slice(-MOST_PINS);
+    try { localStorage.setItem('valhalla-pins', JSON.stringify(pins)); } catch { /* Then they last until the page is closed. */ }
+    look(true);
+  }
   const kept = new Map();
 
   const clock = (ticks) => {
@@ -63,7 +74,7 @@
 
   const mainLevels = () => mode.worlds.filter((w) => !w.is_extra).flatMap((w) => w.levels);
   const botRows = (levels) => Object.keys(BOTS).filter((who) => levels.length && levels.every((l) => l.bots?.[who]))
-    .map((who) => ({ bot: true, name: `${BOTS[who]} (a\u00a0bot)`, ticks: levels.reduce((sum, l) => sum + l.bots[who], 0) }));
+    .map((who) => ({ bot: true, id: BOT + who, name: `${BOTS[who]} (a\u00a0bot)`, ticks: levels.reduce((sum, l) => sum + l.bots[who], 0) }));
 
   // Everyone with a time on all of these levels, and then who is still on the way.
   function addUp(levels, boards) {
@@ -88,27 +99,85 @@
     return addUp(levels, await boardsOf(levels));
   }
 
+  const gapText = (ticks) => `${ticks < 0 ? '\u2212' : '+'}${clock(Math.abs(ticks))}`;
+  const PIN = 'M9 2h6v2l-1 1v5l4 4v2h-5v6h-2v-6H6v-2l4-4V5L9 4z';
+  function pinButton(id, into) {
+    const b = el('button', 'pin', undefined, into);
+    b.type = 'button';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', PIN);
+    svg.append(path);
+    b.append(svg);
+    const is = pins.includes(id);
+    el('span', '', is ? 'Pinned' : 'Pin', b);
+    b.setAttribute('aria-pressed', String(is));
+    b.setAttribute('aria-label', `Compare ${pinName(id)}`);
+    b.title = is ? 'Stop comparing' : 'Compare their times side by side';
+    b.dataset.pin = id;
+    b.addEventListener('click', () => pin(id));
+  }
+
+  // One time for each pinned player, on a level or added up over a world. The fastest of them stands out, and the others say how far behind.
+  function timeOf(id, levels, boards) {
+    let ticks = 0;
+    let done = 0;
+    levels.forEach((l, i) => {
+      const t = id.startsWith(BOT) ? l.bots?.[id.slice(BOT.length)] : boards[i].find((r) => r.name === id)?.ticks;
+      if (t) { ticks += t; done += 1; }
+    });
+    return { ticks, done, whole: done === levels.length };
+  }
+  function showTimes(parts, into) {
+    const cells = el('span', 'cells', undefined, into);
+    const all = parts.filter((p) => p.whole).map((p) => p.ticks);
+    const best = Math.min(...all);
+    parts.forEach((p, i) => {
+      const cell = el('span', 'time', p.whole ? clock(p.ticks) : p.done ? `${p.done} levels` : '–', cells);
+      cell.dataset.who = pinName(pins[i]);
+      if (!p.whole) cell.classList.add('none');
+      else if (p.ticks === best && all.length > 1) cell.classList.add('best');
+      else if (p.ticks > best) el('small', '', gapText(p.ticks - best), cell);
+    });
+  }
+  function showPins() {
+    const box = $('pins');
+    box.replaceChildren();
+    box.hidden = !pins.length;
+    for (const id of pins) {
+      const b = el('button', '', pinName(id), box);
+      b.type = 'button';
+      b.setAttribute('aria-label', `Stop comparing ${pinName(id)}`);
+      el('span', '', '×', b);
+      b.addEventListener('click', () => pin(id));
+    }
+    if (pins.length === 1) el('p', '', 'Pin someone else to compare', box);
+  }
+
   function showRows({ whole, part = [] }, levels, count) {
     const rows = $('rows');
     rows.replaceChildren();
     const players = whole.slice().sort((a, b) => a.ticks - b.ticks);
     const best = players[0]?.ticks;
     let rank = 0;
-    const add = (cls, place, name, under, time, gap) => {
+    const add = (cls, place, name, under, time, gap, id) => {
       const li = el('li', cls, undefined, rows);
       el('span', 'rank', place, li);
       const who = el('span', 'who', name, li);
       if (under) el('small', '', under, who);
       const at = el('span', 'time', time, li);
       if (gap) el('small', '', gap, at);
+      if (id) { pinButton(id, li); if (pins.includes(id)) li.classList.add('pinned'); }
     };
     for (const p of [...players, ...botRows(levels)].sort((a, b) => a.ticks - b.ticks || !!a.bot - !!b.bot)) {
-      if (p.bot) { add('bot', '', p.name, '', clock(p.ticks)); continue; }
+      if (p.bot) { add('bot', '', p.name, '', clock(p.ticks), best && p.ticks !== best ? gapText(p.ticks - best) : '', p.id); continue; }
       rank += 1;
-      add(['', 'first', 'second', 'third'][rank] || '', String(rank), shown(p.name), '', clock(p.ticks), rank > 1 ? `+${clock(p.ticks - best)}` : '');
+      add(['', 'first', 'second', 'third'][rank] || '', String(rank), shown(p.name), '', clock(p.ticks), rank > 1 ? gapText(p.ticks - best) : '', p.name);
     }
     if (rank < 3) add('open', String(rank + 1), 'This place is open', '', '');
-    for (const p of part.slice(0, 10)) add('open', '', shown(p.name), 'On the way', `${p.done} of ${count}`);
+    for (const p of part.slice(0, 10)) add('open', '', shown(p.name), 'On the way', `${p.done} of ${count}`, '', p.name);
   }
 
   // Another difficulty's worlds can say whose pictures they share with `land`.
@@ -171,22 +240,47 @@
     $('board').style.setProperty('--sky', `url(/valhalla/art/${sky}.jpg)`);
     $('up').hidden = !up;
     if (up) { $('up').textContent = `‹ ${up.name}`; $('up').onclick = () => go(up.to); }
+    // Keeps the page as tall as it was until the new times are in, so nothing jumps.
+    $('board').style.minHeight = `${$('board').offsetHeight}px`;
+    requestAnimationFrame(() => setTimeout(() => { $('board').style.minHeight = ''; }, 1500));
     $('rows').replaceChildren();
     $('levels').hidden = true;
     $('board-note').textContent = 'Getting the times…';
   }
 
+  // With someone pinned, the whole game shows each world's total side by side.
+  function showWorlds(worlds, boards) {
+    const rows = $('level-rows');
+    rows.replaceChildren();
+    let from = 0;
+    for (const w of worlds) {
+      const b = el('button', '', undefined, rows);
+      b.type = 'button';
+      b.style.setProperty('--world', colorOf(w));
+      el('span', 'who', w.name, b);
+      showTimes(pins.map((id) => timeOf(id, w.levels, boards.slice(from, from + w.levels.length))), b);
+      from += w.levels.length;
+      b.addEventListener('click', () => go(w.id));
+    }
+    $('levels-title').textContent = 'Worlds';
+    showPins();
+    $('levels').hidden = false;
+  }
+
   function showLevels(world, boards) {
     const rows = $('level-rows');
     rows.replaceChildren();
+    $('levels-title').textContent = 'Levels';
+    showPins();
     world.levels.forEach((l, i) => {
       const b = el('button', '', undefined, rows);
       b.type = 'button';
       const who = el('span', 'who', l.name, b);
+      b.addEventListener('click', () => go(l.id));
+      if (pins.length) { showTimes(pins.map((id) => timeOf(id, [l], [boards[i]])), b); return; }
       const top = boards[i][0];
       el('small', '', top ? shown(top.name) : 'No one yet', who);
       el('span', 'time', top ? clock(top.ticks) : '–', b);
-      b.addEventListener('click', () => go(l.id));
     });
     $('levels').hidden = false;
   }
@@ -205,8 +299,11 @@
     return null;
   };
 
-  async function look() {
+  // `isPin` is true when only the pins changed: the boards are known already, so the page must not jump or lose the focus.
+  async function look(isPin = false) {
     const mine = ++looking;
+    const focus = isPin ? document.activeElement?.dataset?.pin : null;
+    const scroll = scrollY;
     const at = decodeURIComponent(location.hash.slice(1));
     const found = at ? find(at) : null;
     if (found && found.m !== mode) { mode = found.m; showModes(); }
@@ -246,6 +343,15 @@
         if (mine !== looking) return;
         showRows(sums, levels, levels.length);
         $('board-note').textContent = `Best times on all ${levels.length} levels`;
+        if (pins.length) {
+          const boards = pins.every((id) => id.startsWith(BOT)) ? levels.map(() => []) : await boardsOf(levels);
+          if (mine !== looking) return;
+          showWorlds(mode.worlds.filter((x) => !x.is_extra), boards);
+        }
+      }
+      if (isPin) {
+        scrollTo(0, scroll);
+        [...document.querySelectorAll('[data-pin]')].find((b) => b.dataset.pin === focus)?.focus({ preventScroll: true });
       }
     } catch (err) {
       console.warn(err);
