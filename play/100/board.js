@@ -4,7 +4,7 @@
 (() => {
   const MAKER = 'SPANKYMCCRACKEN';
   const AT_ONCE = 6;
-  const FRESH = 120000;
+  const FRESH = 10000;
   // The game's own bots. Always marked as bots, and they never take a place from a player.
   const BOTS = { claude: 'Claude', claude_optimized: 'Claude Optimized' };
   const levelList = fetch('/play/game/index.levels.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`levels ${r.status}`); return r.json(); });
@@ -120,6 +120,7 @@
   note.textContent = 'Adding up the times…';
   load();
   document.addEventListener('visibilitychange', () => document.hidden || load());
+  setInterval(() => document.hidden || load(), 60000);
 })();
 
 // Say so at the top once entries have closed.

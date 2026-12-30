@@ -8,12 +8,14 @@
   const LAND = { tutorial: 0, wilds: 1, ember: 2, frost: 3, astral: 4 };
   const SKIES = ['wilds', 'ember', 'frost', 'astral', 'fortress'];
   const AT_ONCE = 6;
-  const FRESH = 60000;
+  const FRESH = 50000;
+  const AGAIN = 60000; // An open page asks for new times this often.
   const ENDS = Date.parse('2027-01-01T00:00:00-06:00');
   const $ = (id) => document.getElementById(id);
   let modes = [];
   let mode;
   let looking = 0;
+  let quiet = false; // True while new times come in behind the ones on screen, so nothing flashes.
   // Up to three players or bots, whose times are shown side by side on every level. Kept in this browser only.
   const MOST_PINS = 3;
   let pins = [];
@@ -240,6 +242,7 @@
     $('board').style.setProperty('--sky', `url(/valhalla/art/${sky}.jpg)`);
     $('up').hidden = !up;
     if (up) { $('up').textContent = `‹ ${up.name}`; $('up').onclick = () => go(up.to); }
+    if (quiet) return;
     // Keeps the page as tall as it was until the new times are in, so nothing jumps.
     $('board').style.minHeight = `${$('board').offsetHeight}px`;
     requestAnimationFrame(() => setTimeout(() => { $('board').style.minHeight = ''; }, 1500));
@@ -299,9 +302,16 @@
     return null;
   };
 
+  // New times for what is on screen. Someone typing or choosing a level is left alone.
+  async function refresh() {
+    if (document.hidden || !mode || $('find-text').value || $('level-rows').contains(document.activeElement) || $('tree').contains(document.activeElement)) return;
+    await look(true, true);
+  }
+
   // `isPin` is true when only the pins changed: the boards are known already, so the page must not jump or lose the focus.
-  async function look(isPin = false) {
+  async function look(isPin = false, isQuiet = false) {
     const mine = ++looking;
+    quiet = isQuiet;
     const focus = isPin ? document.activeElement?.dataset?.pin : null;
     const scroll = scrollY;
     const at = decodeURIComponent(location.hash.slice(1));
@@ -309,8 +319,10 @@
     if (found && found.m !== mode) { mode = found.m; showModes(); }
     const code = found ? null : codeIn(at);
     const { w, l } = found || {};
-    showTree(w, l);
-    $('browse').setAttribute('aria-expanded', 'false');
+    if (!quiet) {
+      showTree(w, l);
+      $('browse').setAttribute('aria-expanded', 'false');
+    }
     try {
       if (l) {
         dress(l.name, w, { name: w.name, to: w.id });
@@ -355,7 +367,7 @@
       }
     } catch (err) {
       console.warn(err);
-      if (mine === looking) $('board-note').textContent = 'The times could not be loaded just now. They are also in the game, under Records.';
+      if (mine === looking && !quiet) $('board-note').textContent = 'The times could not be loaded just now. They are also in the game, under Records.';
     }
   }
 
@@ -405,7 +417,9 @@
   $('find-text').addEventListener('input', typed);
   $('find').addEventListener('submit', (e) => { e.preventDefault(); $('tree').querySelector('button')?.click(); });
   addEventListener('hashchange', () => { $('find-text').value = ''; $('find-note').textContent = ''; look(); });
-  document.addEventListener('visibilitychange', () => document.hidden || !mode || $('find-text').value || look());
+  // Back from a run in another tab: ask again at once.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { kept.clear(); refresh(); } });
+  setInterval(refresh, AGAIN);
   fetch('/play/game/index.boards.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`boards ${r.status}`); return r.json(); }).then((list) => {
     modes = list.modes;
     mode = modes[0];
