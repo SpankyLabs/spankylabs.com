@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'self'; connect-src 'self' https://auth.spankylabs.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Valhalla · Bipolar</title>
+<meta name="description" content="The greatest gamers of all time, from every community. The live Bipolar leaderboards.">
+<meta property="og:title" content="Valhalla">
+<meta property="og:description" content="The greatest gamers of all time, from every community.">
+<meta property="og:image" content="https://spankylabs.com/play/fire-and-ice.jpg">
+<meta property="og:url" content="https://spankylabs.com/valhalla/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="/nav.css" rel="stylesheet">
+<link href="valhalla.css" rel="stylesheet">
+</head>
+<body>
+<nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/">Play</a><a href="/play/guides/">How to play</a><a href="/play/make/">Make a level</a><a href="/valhalla/" aria-current="page">Valhalla</a></div></div></nav>
+
+<header class="hero">
+  <img class="hall" src="art/hall.png" alt="" width="687" height="696">
+  <div class="words">
+    <h1>Valhalla</h1>
+    <p>The greatest gamers of all time, from every community.</p>
+    <a class="cta" href="/play/#now">▶ Earn your place</a>
+    <a class="prize" id="prize" href="/play/100/" hidden>Beat SpankyMcCracken's whole game by December 31 and win $100</a>
+  </div>
+</header>
+
+<main>
+  <aside aria-label="Choose a leaderboard">
+    <form id="find" role="search">
+      <label for="find-text">Find a level</label>
+      <input id="find-text" type="search" placeholder="Name or level code" autocomplete="off" spellcheck="false" maxlength="120">
+      <p id="find-note" role="status"></p>
+    </form>
+    <div id="modes" role="group" aria-label="Difficulty" hidden></div>
+    <button id="browse" type="button" aria-expanded="false" aria-controls="tree">All levels</button>
+    <div id="tree"></div>
+  </aside>
+  <section id="board" aria-labelledby="board-title">
+    <div class="banner">
+      <button id="up" type="button" hidden></button>
+      <h2 id="board-title" tabindex="-1">Whole game</h2>
+      <p id="board-note" role="status"></p>
+    </div>
+    <ol id="rows"></ol>
+    <div id="levels" hidden><h3>Levels</h3><div id="level-rows"></div></div>
+  </section>
+  <noscript><p>Turn on JavaScript to see the live times. They are also in the game, under Records.</p></noscript>
+</main>
+<script src="valhalla.js"></script>
+</body>
+</html>

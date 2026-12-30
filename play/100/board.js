@@ -20,7 +20,7 @@
     return `${Math.floor(all / 6000)}:${two(Math.floor(all / 100) % 60)}.${two(all % 100)}`;
   };
 
-  function add(kind, rank, name, under, time, into = rows) {
+  function add(kind, rank, name, under, time) {
     const li = document.createElement('li');
     li.className = kind;
     const put = (tag, cls, text, into) => {
@@ -34,7 +34,7 @@
     const who = put('span', 'name', name, li);
     if (under) put('small', '', under, who);
     put('span', 'time', time, li);
-    into.append(li);
+    rows.append(li);
   }
 
   async function getBoard(site, level) {
@@ -116,41 +116,6 @@
     }
     busy = false;
   }
-
-  // One level at a time: everyone's best on it, with the bots beside them.
-  const pick = document.getElementById('level-pick');
-  const levelRows = document.getElementById('level-rows');
-  const levelNote = document.getElementById('level-note');
-  let asked = 0;
-
-  async function showLevel() {
-    const mine = ++asked;
-    const level = (await levelList).find((l) => l.id === pick.value);
-    levelNote.textContent = 'Getting the times…';
-    try {
-      const site = await (await fetch('/config.json', { cache: 'no-cache' })).json();
-      const top = await getBoard(site, level);
-      if (mine !== asked) return;
-      levelRows.replaceChildren();
-      let rank = 0;
-      for (const p of [...top.slice(0, 10), ...botRows([level])].sort((a, b) => a.ticks - b.ticks)) {
-        if (p.bot) add('bot', '', p.name, '', clock(p.ticks), levelRows);
-        else add(p.name === MAKER ? 'maker' : '', String(++rank), p.name === MAKER ? 'SpankyMcCracken' : p.name, '', clock(p.ticks), levelRows);
-      }
-      levelNote.textContent = 'Finish it in the game and your time goes here.';
-    } catch (err) {
-      console.warn(err);
-      if (mine === asked) levelNote.textContent = 'The times could not be loaded just now. They are also in the game, under Records.';
-    }
-  }
-
-  levelList.then((levels) => {
-    if (!levels.every((l) => l.name)) return;
-    pick.replaceChildren(...levels.map((l) => new Option(l.name, l.id)));
-    pick.addEventListener('change', showLevel);
-    document.getElementById('one-level').hidden = false;
-    showLevel();
-  }).catch((err) => console.warn(err));
 
   note.textContent = 'Adding up the times…';
   load();

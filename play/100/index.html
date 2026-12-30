@@ -25,8 +25,6 @@
   #board small{display:block;color:#9a9a9a;font-size:14px;line-height:1.35}
   #board .maker{background:linear-gradient(90deg,#10283d,#2b1746 50%,#43200f)} #board .maker .name{font-weight:700;color:#fff}
   #board .bot{background:#10222a} #board .bot .time,#board .bot .name{color:#8fd8f0}
-  #one-level{border-top:1px solid #222} #one-level h3{margin:0;padding:18px 16px 8px} #one-level p{margin:0;padding:8px 16px 14px;font-size:15px}
-  #level-pick{margin:0 16px 4px;max-width:calc(100% - 32px);font:inherit;padding:10px;background:#111;color:#fff;border:1px solid #444}
   #board .part .time{color:#9a9a9a;font-weight:400}
   .big{font-size:clamp(46px,11vw,84px);line-height:1;margin:0 0 14px}
   .cta{display:inline-block;background:#a970ff;color:#000;font-weight:700;font-size:24px;text-decoration:none;padding:18px 40px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
@@ -37,7 +35,7 @@
 </style>
 </head>
 <body>
-<nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/">Play</a><a href="/play/guides/">How to play</a><a href="/play/make/">Make a level</a><a href="/play/100/" aria-current="page">Top 10</a></div></div></nav>
+<nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/">Play</a><a href="/play/guides/">How to play</a><a href="/play/make/">Make a level</a><a href="/valhalla/">Valhalla</a></div></div></nav>
 <main>
   <section class="hero">
     <h1 class="big">Beat my time.<br>Win $100.</h1>
@@ -58,12 +56,7 @@
     <h2 id="board-title">Whole-game top 10</h2>
     <p class="muted" id="board-note" role="status">Straight from the game's leaderboards.</p>
     <ol id="board-rows"></ol>
-    <div id="one-level" hidden>
-      <h3><label for="level-pick">Fastest on one level</label></h3>
-      <select id="level-pick"></select>
-      <p class="muted" id="level-note" role="status"></p>
-      <ol id="level-rows"></ol>
-    </div>
+    <p><a href="/valhalla/">Every level and world is in Valhalla</a></p>
     <noscript><p>Turn on JavaScript to see the live times. They are also in the game, under Records.</p></noscript>
   </section>
 
