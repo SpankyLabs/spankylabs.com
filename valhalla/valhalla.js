@@ -4,7 +4,11 @@
 (() => {
   'use strict';
   const MAKER = 'SPANKYMCCRACKEN';
-  const BOTS = { claude: 'Claude', claude_optimized: 'Claude Optimized' };
+  const CLAUDES = { claude: 'Claude', claude_optimized: 'Claude Optimized' };
+  // Easier bots to chase. They fill the places nobody has taken yet, and every real player takes one of their rows.
+  const RIVALS = { cold_feet: 'Cold Feet', slow_thaw: 'Slow Thaw', lukewarm: 'Lukewarm', second_wind: 'Second Wind', snap_freeze: 'Snap Freeze', hot_streak: 'Hot Streak', flow_chaser: 'Flow Chaser', near_miss: 'Near Miss' };
+  const BOTS = { ...CLAUDES, ...RIVALS };
+  const ROWS = 10;
   const LAND = { tutorial: 0, wilds: 1, ember: 2, frost: 3, astral: 4 };
   const SKIES = ['wilds', 'ember', 'frost', 'astral', 'fortress'];
   const AT_ONCE = 6;
@@ -25,7 +29,7 @@
   function pin(id) {
     pins = pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id].slice(-MOST_PINS);
     try { localStorage.setItem('valhalla-pins', JSON.stringify(pins)); } catch { /* Then they last until the page is closed. */ }
-    look(true);
+    return look(true);
   }
   const kept = new Map();
 
@@ -65,7 +69,18 @@
     board.catch(() => kept.delete(level.id));
     return board;
   }
+  // Every time one player has, so they can be compared with however far down the boards they are.
+  const own = new Map();
+  async function getOwn(name) {
+    if (Date.now() - (own.get(name)?.at || 0) < FRESH) return;
+    own.set(name, { ...own.get(name), at: Date.now() });
+    try {
+      const answer = await ask('game_times', { p_name: name });
+      if (answer.times) own.set(name, { at: Date.now(), times: answer.times });
+    } catch (err) { console.warn(err); } // The boards still have the fifty fastest.
+  }
   async function boardsOf(levels) {
+    await Promise.all(pins.filter((id) => !id.startsWith(BOT)).map(getOwn));
     const boards = [];
     let next = 0;
     await Promise.all(Array.from({ length: AT_ONCE }, async () => {
@@ -76,7 +91,7 @@
 
   const mainLevels = () => mode.worlds.filter((w) => !w.is_extra).flatMap((w) => w.levels);
   const botRows = (levels) => Object.keys(BOTS).filter((who) => levels.length && levels.every((l) => l.bots?.[who]))
-    .map((who) => ({ bot: true, id: BOT + who, name: `${BOTS[who]} (a\u00a0bot)`, ticks: levels.reduce((sum, l) => sum + l.bots[who], 0) }));
+    .map((who) => ({ bot: true, rival: who in RIVALS, id: BOT + who, name: BOTS[who], ticks: levels.reduce((sum, l) => sum + l.bots[who], 0) }));
 
   // Everyone with a time on all of these levels, and then who is still on the way.
   function addUp(levels, boards) {
@@ -127,7 +142,7 @@
     let ticks = 0;
     let done = 0;
     levels.forEach((l, i) => {
-      const t = id.startsWith(BOT) ? l.bots?.[id.slice(BOT.length)] : boards[i].find((r) => r.name === id)?.ticks;
+      const t = id.startsWith(BOT) ? l.bots?.[id.slice(BOT.length)] : (boards[i].find((r) => r.name === id)?.ticks ?? own.get(id)?.times?.[`${l.id}:${l.stamp}`]);
       if (t) { ticks += t; done += 1; }
     });
     return { ticks, done, whole: done === levels.length };
@@ -155,10 +170,9 @@
       el('span', '', '×', b);
       b.addEventListener('click', () => pin(id));
     }
-    if (pins.length === 1) el('p', '', 'Pin someone else to compare', box);
   }
 
-  function showRows({ whole, part = [] }, levels, count) {
+  function showRows({ whole, part = [], far = [] }, levels, count) {
     const rows = $('rows');
     rows.replaceChildren();
     const players = whole.slice().sort((a, b) => a.ticks - b.ticks);
@@ -168,16 +182,20 @@
       const li = el('li', cls, undefined, rows);
       el('span', 'rank', place, li);
       const who = el('span', 'who', name, li);
+      if (cls === 'bot') el('b', 'tag', 'Bot', who);
       if (under) el('small', '', under, who);
       const at = el('span', 'time', time, li);
       if (gap) el('small', '', gap, at);
       if (id) { pinButton(id, li); if (pins.includes(id)) li.classList.add('pinned'); }
     };
-    for (const p of [...players, ...botRows(levels)].sort((a, b) => a.ticks - b.ticks || !!a.bot - !!b.bot)) {
+    const bots = botRows(levels);
+    const rivals = bots.filter((b) => b.rival).sort((a, b) => b.ticks - a.ticks).slice(0, Math.max(ROWS - players.length, 0));
+    for (const p of [...players, ...bots.filter((b) => !b.rival), ...rivals].sort((a, b) => a.ticks - b.ticks || !!a.bot - !!b.bot)) {
       if (p.bot) { add('bot', '', p.name, '', clock(p.ticks), best && p.ticks !== best ? gapText(p.ticks - best) : '', p.id); continue; }
       rank += 1;
       add(['', 'first', 'second', 'third'][rank] || '', String(rank), shown(p.name), '', clock(p.ticks), rank > 1 ? gapText(p.ticks - best) : '', p.name);
     }
+    for (const p of far) add('open', '', shown(p.name), '', clock(p.ticks), gapText(p.ticks - best), p.name);
     if (rank < 3) add('open', String(rank + 1), 'This place is open', '', '');
     for (const p of part.slice(0, 10)) add('open', '', shown(p.name), 'On the way', `${p.done} of ${count}`, '', p.name);
   }
@@ -304,7 +322,7 @@
 
   // New times for what is on screen. Someone typing or choosing a level is left alone.
   async function refresh() {
-    if (document.hidden || !mode || $('find-text').value || $('level-rows').contains(document.activeElement) || $('tree').contains(document.activeElement)) return;
+    if (document.hidden || !mode || $('find-text').value || $('who-text').value || $('level-rows').contains(document.activeElement) || $('tree').contains(document.activeElement)) return;
     await look(true, true);
   }
 
@@ -328,7 +346,10 @@
         dress(l.name, w, { name: w.name, to: w.id });
         const top = await boardOf(l);
         if (mine !== looking) return;
-        showRows({ whole: top }, [l]);
+        const people = pins.filter((id) => !id.startsWith(BOT) && !top.some((r) => r.name === id));
+        await Promise.all(people.map(getOwn));
+        if (mine !== looking) return;
+        showRows({ whole: top, far: people.map((name) => ({ name, ticks: timeOf(name, [l], [top]).ticks })).filter((p) => p.ticks) }, [l]);
         $('board-note').textContent = top.length ? `Fastest in ${w.name}` : 'Nobody has a time here yet.';
       } else if (w) {
         dress(w.name, w, { name: 'Whole game', to: '' });
@@ -399,6 +420,40 @@
     }
     if (!all.length) $('find-note').textContent = 'No level by that name. Codes have nine letters and numbers.';
   }
+
+  // Any player by name, to compare with.
+  let asked = 0;
+  async function findPlayers() {
+    const text = $('who-text').value.trim().toUpperCase();
+    const mine = ++asked;
+    const box = $('who-found');
+    if (!text) { box.replaceChildren(); return; }
+    let names = [];
+    try { names = (await ask('game_find', { p_text: text })).names || []; } catch (err) {
+      console.warn(err);
+      for (const { board } of kept.values()) for (const r of await board.catch(() => [])) if (r.name.includes(text) && !names.includes(r.name)) names.push(r.name);
+    }
+    if (mine !== asked) return;
+    const all = [...names.slice(0, 8), ...Object.keys(BOTS).filter((b) => BOTS[b].toUpperCase().includes(text)).map((b) => BOT + b)];
+    box.replaceChildren();
+    for (const id of all) {
+      const b = el('button', '', pinName(id), box);
+      b.type = 'button';
+      if (id.startsWith(BOT)) el('b', 'tag', 'Bot', b);
+      b.addEventListener('click', () => { $('who-text').value = ''; box.replaceChildren(); pinFound(id); });
+    }
+    if (!all.length) el('p', '', `Nobody called ${text} has a time yet`, box);
+  }
+  // Straight to their times beside everyone else's who is pinned.
+  async function pinFound(id) {
+    if (!pins.includes(id)) await pin(id);
+    const row = [...document.querySelectorAll('#rows .pinned')].find((li) => li.querySelector('[data-pin]')?.dataset.pin === id);
+    const to = $('levels').hidden ? row : $('levels');
+    to?.scrollIntoView({ block: $('levels').hidden ? 'center' : 'start' });
+  }
+  let waiting = 0;
+  $('who-text').addEventListener('input', () => { clearTimeout(waiting); waiting = setTimeout(findPlayers, 250); });
+  $('who').addEventListener('submit', (e) => { e.preventDefault(); $('who-found').querySelector('button')?.click(); });
 
   function showModes() {
     const box = $('modes');

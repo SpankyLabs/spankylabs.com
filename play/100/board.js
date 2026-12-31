@@ -6,7 +6,9 @@
   const AT_ONCE = 6;
   const FRESH = 10000;
   // The game's own bots. Always marked as bots, and they never take a place from a player.
-  const BOTS = { claude: 'Claude', claude_optimized: 'Claude Optimized' };
+  const CLAUDES = { claude: 'Claude', claude_optimized: 'Claude Optimized' };
+  const RIVALS = { cold_feet: 'Cold Feet', slow_thaw: 'Slow Thaw', lukewarm: 'Lukewarm', second_wind: 'Second Wind', snap_freeze: 'Snap Freeze', hot_streak: 'Hot Streak', flow_chaser: 'Flow Chaser', near_miss: 'Near Miss' };
+  const BOTS = { ...CLAUDES, ...RIVALS };
   const levelList = fetch('/play/game/index.levels.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`levels ${r.status}`); return r.json(); });
   levelList.catch(() => {});
   const rows = document.getElementById('board-rows');
@@ -85,7 +87,7 @@
 
   // What a bot takes for all these levels, or null if it has not finished one of them.
   const botTime = (levels, who) => levels.length && levels.every((l) => l.bots?.[who]) ? levels.reduce((sum, l) => sum + l.bots[who], 0) : null;
-  const botRows = (levels) => Object.keys(BOTS).map((who) => ({ bot: true, name: `${BOTS[who]} (a\u00a0bot)`, ticks: botTime(levels, who) })).filter((b) => b.ticks);
+  const botRows = (levels) => Object.keys(BOTS).map((who) => ({ bot: true, rival: who in RIVALS, name: `${BOTS[who]} (a\u00a0bot)`, ticks: botTime(levels, who) })).filter((b) => b.ticks);
 
   function show({ all, players }, bots) {
     const maker = players.find((p) => p.name === MAKER && p.count === all);
@@ -96,7 +98,8 @@
     if (maker) add('maker', '★', 'SpankyMcCracken', 'The time to beat, right now', clock(maker.ticks));
     if (!whole.length) add('part', '1', 'This spot is open', `Finish all ${all} levels and it's yours`, '–');
     let rank = 0;
-    for (const p of [...whole, ...bots].sort((a, b) => a.ticks - b.ticks)) {
+    const rivals = bots.filter((b) => b.rival).sort((a, b) => b.ticks - a.ticks).slice(0, 10 - whole.length);
+    for (const p of [...whole, ...bots.filter((b) => !b.rival), ...rivals].sort((a, b) => a.ticks - b.ticks)) {
       if (p.bot) add('bot', '', p.name, 'Watch its runs in the game', clock(p.ticks));
       else add('', String(++rank), p.name, maker && p.ticks < maker.ticks ? 'Faster than SpankyMcCracken' : '', clock(p.ticks));
     }

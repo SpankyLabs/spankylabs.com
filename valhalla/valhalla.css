@@ -97,3 +97,13 @@ main{max-width:1100px;margin:-26px auto 0;padding:0 22px 90px;position:relative;
   #pins{padding:4px 14px 8px;flex-wrap:wrap} #pins p{width:100%} #pins button{flex:1;width:auto;font-size:13px;letter-spacing:-.02em}
   #level-rows button:has(.cells){flex-direction:column;align-items:stretch;gap:2px} .cells .time{flex:1;width:auto}
 }
+.tag{display:inline-block;margin-left:10px;padding:1px 7px;border:1.5px solid currentColor;border-radius:5px;font-size:13px;font-weight:700;vertical-align:2px;opacity:.85}
+#who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 24px 6px}
+#who label{font-weight:700}
+#who input{flex:1;min-width:180px;max-width:320px;padding:9px 14px;background:#141122;border:2px solid #3a3357;border-radius:8px}
+#who input::placeholder{color:#a49dbd}
+#who-found{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+#who-found button{min-height:44px;padding:8px 14px;background:#ffe07a14;border:2px solid #ffe07a80;border-radius:8px;color:#ffe07a;font-weight:700}
+#who-found button:hover{background:#ffe07a;color:#07060d}
+#who-found p{margin:0;color:#ffb9a0;font-size:15px}
+@media(max-width:820px){#who{padding:12px 14px 4px} #who input{max-width:none;flex-basis:100%}}

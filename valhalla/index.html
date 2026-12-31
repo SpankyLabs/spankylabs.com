@@ -7,9 +7,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Valhalla · Bipolar</title>
-<meta name="description" content="The greatest gamers of all time, from every community. The live Bipolar leaderboards.">
+<meta name="description" content="The live Bipolar leaderboards. See the fastest times and race them.">
 <meta property="og:title" content="Valhalla">
-<meta property="og:description" content="The greatest gamers of all time, from every community.">
+<meta property="og:description" content="The fastest times in Bipolar. Come and beat them.">
 <meta property="og:image" content="https://spankylabs.com/play/fire-and-ice.jpg">
 <meta property="og:url" content="https://spankylabs.com/valhalla/">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@
   <img class="hall" src="art/hall.png" alt="" width="687" height="696">
   <div class="words">
     <h1>Valhalla</h1>
-    <p>The greatest gamers of all time, from every community.</p>
+    <p>The fastest times in Bipolar. Come and beat them.</p>
     <a class="cta" href="/play/#now">▶ Earn your place</a>
-    <a class="prize" id="prize" href="/play/100/" hidden>Beat SpankyMcCracken's whole game by December 31 and win $100</a>
+    <a class="prize" id="prize" href="/play/100/" hidden>Beat SpankyMcCracken's total time by December 31 and win $100 (US, 18+)</a>
   </div>
 </header>
 
@@ -48,6 +48,11 @@
       <h2 id="board-title" tabindex="-1">Whole game</h2>
       <p id="board-note" role="status"></p>
     </div>
+    <form id="who" role="search">
+      <label for="who-text">Compare with anyone</label>
+      <input id="who-text" type="search" placeholder="Player name" autocomplete="off" spellcheck="false" maxlength="16">
+      <div id="who-found" role="status"></div>
+    </form>
     <ol id="rows"></ol>
     <div id="levels" hidden><h3 id="levels-title">Levels</h3><div id="pins"></div><div id="level-rows"></div></div>
   </section>
