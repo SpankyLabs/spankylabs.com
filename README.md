@@ -9,7 +9,7 @@ Each has its own bar at the top (`nav.css`) and does not link into the other, ex
 
 ## Humanity's Best Ideas
 
-Help save humanity: spend 7 days working with AI on an open source plan to make the world better, and post it. Everyone votes with their money, $1 per vote, and the people decide which projects get funded. Posts close for good at the end of 2026; voting stays open indefinitely.
+Help save humanity: spend 7 days working with AI on an open source plan to make the world better, and post it. Everyone votes with their money, $1 per vote, and the people decide which projects get funded. Posts close for good at the end of January 31, 2027. Voting runs through the end of 2027.
 
 Anything made with AI is built on humanity's collective knowledge, so this site is open source too.
 

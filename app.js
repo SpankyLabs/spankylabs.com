@@ -41,15 +41,17 @@
   drawCircuit();
   new ResizeObserver(drawCircuit).observe(document.documentElement);
 
-  const Y = 2026;   // the one and only posting window
+  const Y = 2026;   // the one and only round. It started in 2026, so its rows keep that year
   // Parts that are only on the other page become loose elements nobody sees.
   const loose = {};
   const $ = id => document.getElementById(id) || (loose[id] ||= document.createElement('label').appendChild(document.createElement('form')));
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Only real https links, never javascript:, data: or look-alike tricks.
   const safe = u => { try { const x = new URL(u || ''); return x.protocol === 'https:' && !x.username && !x.password ? x.href : ''; } catch { return ''; } };
-  const DUE = Date.UTC(Y + 1, 0, 1, 6);   // midnight Dec 31 -> Jan 1, US Central
+  const DUE = Date.parse('2027-02-01T00:00:00-06:00');   // the end of January 31, US Central. The database keeps the same dates (019_january_window.sql)
+  const VOTES_END = Date.parse('2028-01-01T00:00:00-06:00');
   const open = () => Date.now() < DUE;
+  let taking = true;   // false while the database is not taking posts
   const REASONS = [['scam', 'Scam or fake project'], ['hate', 'Hate or harassment'], ['illegal', 'Illegal or harmful'], ['sexual', 'Sexual content'], ['private-info', "Someone's private info"], ['malware', 'Malware or phishing link'], ['spam', 'Spam'], ['other', 'Something else']];
   let sb = null, me = null, list = [], mine = [], follows = new Set(), myVotes = [], upped = new Set(), myPost = null, onlyFollow = false;
   const ext = 'target="_blank" rel="noopener noreferrer nofollow ugc"';
@@ -59,10 +61,14 @@
     const ms = Math.max(0, DUE - Date.now());
     $('cd-d').textContent = Math.floor(ms / 864e5); $('cd-h').textContent = Math.floor(ms / 36e5) % 24; $('cd-m').textContent = Math.floor(ms / 6e4) % 60;
     if (!open()) {
-      $('due').textContent = "Posting closed for good on December 31, 2026. Humanity's Best Ideas is now a permanent record. Voting stays open indefinitely.";
+      $('clock').hidden = true;
+      $('due').textContent = "Posting closed for good on January 31, 2027." + (Date.now() < VOTES_END ? ' Voting runs through December 31, 2027.' : " Voting closed on December 31, 2027. Humanity's Best Ideas is now a permanent record.");
       $('sparks').hidden = true;
       for (const f of ['form', 'signin']) for (const el of $(f).elements) el.disabled = true;
-      $('f-status').textContent = 'Posting closed for good at midnight on December 31, 2026.';
+      $('f-status').textContent = 'Posting closed for good at the end of January 31, 2027.';
+    } else if (!taking) {
+      for (const el of $('form').elements) el.disabled = true;
+      $('f-status').textContent = $('s-status').textContent = 'Posting opens again very soon. Check back a little later.';
     }
   }
 
@@ -373,8 +379,7 @@
     await signedIn(session?.user || null);
     sb.auth.onAuthStateChange((_ev, s) => { if ((s?.user?.id || null) !== (me?.id || null)) signedIn(s?.user || null).then(load); });
     load();
+    const t = await sb.rpc('posting_open', { y: Y });
+    if (!t.error && t.data === false) { taking = false; tick(); }
   })();
 })();
-
-// The $100 Challenge has an end date: take its notice down once it is over.
-for (const e of document.querySelectorAll("[data-until]")) if (Date.now() >= Date.parse(e.dataset.until)) e.remove();

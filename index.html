@@ -51,7 +51,7 @@ footer a{color:inherit}
 @media(hover:hover){.door:hover{flex-grow:1.22}.door:hover .scene img,.door:hover .scene video{transform:scale(1.05)}}
 @media(prefers-reduced-motion:no-preference){.ideas .ship{transform-origin:50% 85%;animation:sail 6s ease-in-out infinite}@keyframes sail{0%,100%{transform:rotate(-1.6deg) translateY(2px)}50%{transform:rotate(1.6deg) translateY(-6px)}}}
 @media(prefers-reduced-motion:reduce){.door,.scene img,.scene video{transition:none!important}}
-@media(max-width:760px){main{flex-direction:column}.door{flex:none;min-height:0}.door+.door{border-left:0;border-top:3px solid #fff}.scene{position:relative;inset:auto;height:210px}.game .scene::after{content:"";position:absolute;inset:60% 0 -1px;background:linear-gradient(transparent,#07030f)}.game .words{background:none}.game{background:#07030f}.ideas .scene{inset:auto;height:180px}.ideas .words{margin-top:0}.words{padding:12px 18px 26px;min-height:0;margin-top:-26px}.words p{font-size:17px}}
+@media(max-width:760px){main{flex-direction:column}.door{flex:none;min-height:0}.door.ideas{order:-1;border:0}.door.game{border-top:3px solid #fff}.scene{position:relative;inset:auto;height:210px}.game .scene::after{content:"";position:absolute;inset:60% 0 -1px;background:linear-gradient(transparent,#07030f)}.game .words{background:none}.game{background:#07030f}.ideas .scene{inset:auto;height:180px}.ideas .words{margin-top:0}.words{padding:12px 18px 26px;min-height:0;margin-top:-26px}.words p{font-size:17px}}
 </style>
 </head>
 <body>
@@ -60,7 +60,7 @@ footer a{color:inherit}
   <a class="door game" href="/play/">
     <div class="scene"><img src="/play/fire-and-ice.jpg" alt="Bipolar: Ice Kelvin and Fire Kelvin clash" width="1280" height="720"><video id="film" src="/play/trailer_loop.mp4" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><canvas id="sky" aria-hidden="true"></canvas></div>
     <div class="words"><span class="kind">Video game</span><h2>Bipolar</h2>
-      <p>A fast fire and ice platformer. Play it right in your browser.</p>
+      <p>A fast fire and ice platformer. Play it right in your browser. Bipolar 2 is on its way.</p>
       <span class="btn">▶ Play free</span></div>
   </a>
   <a class="door ideas" href="/ideas/">
@@ -82,11 +82,11 @@ footer a{color:inherit}
     <g stroke="#fff" fill="none" stroke-width="2"><path d="M0 345 l40 -12 l40 12 l40 -12 l40 12 l40 -12 l40 12 l40 -12 l40 12 l40 -12 l40 12 l40 -12 l40 12 l40 -12 l40 12 l40 -12"/></g>
   </svg></div>
     <div class="words"><span class="kind">Open source ideas</span><h2>Humanity's Best Ideas</h2>
-      <p>World hunger. New energy. Cures. Pick a huge problem, work out a plan with AI, and post it. People back the best ones with $1 votes.</p>
-      <span class="btn">See the ideas</span><small><span data-until="2027-01-01T00:00:00-06:00">Posting closes December 31, 2026.</span></small></div>
+      <p>Help save humanity. Pick a huge problem like world hunger, work out a plan with AI, and post it. People back the best ones with $1 votes.</p>
+      <span class="btn">See the ideas</span><small><span data-until="2027-02-01T00:00:00-06:00">Post yours by January 31, 2027.</span></small></div>
   </a>
 </main>
-<footer><span>© 2026 SpankyLabs</span><a href="https://www.youtube.com/@SpankyMcCracken" target="_blank" rel="noopener">YouTube</a><a href="https://soundcloud.com/minkerton" target="_blank" rel="noopener">MinkyBoodle's music</a><a href="https://suno.com/@spankymccracken" target="_blank" rel="noopener">SpankyMcCracken's songs</a><a href="/terms.html">Terms and Rules</a><a href="/privacy.html">Privacy</a><a href="https://github.com/SpankyLabs/spankylabs.com" rel="noopener">Code (AGPL-3.0)</a></footer>
+<footer><span>© 2026-2027 SpankyLabs</span><a href="https://www.youtube.com/@SpankyMcCracken" target="_blank" rel="noopener">YouTube</a><a href="https://soundcloud.com/minkerton" target="_blank" rel="noopener">MinkyBoodle's music</a><a href="https://suno.com/@spankymccracken" target="_blank" rel="noopener">SpankyMcCracken's songs</a><a href="/terms.html">Terms and Rules</a><a href="/privacy.html">Privacy</a><a href="https://github.com/SpankyLabs/spankylabs.com" rel="noopener">Code (AGPL-3.0)</a></footer>
 <script src="/track.js"></script>
 </body>
 </html>
