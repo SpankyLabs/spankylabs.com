@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; script-src 'self'; connect-src 'self' https://auth.spankylabs.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/logo-64.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Beat my time, win $500 · Bipolar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="/nav.css" rel="stylesheet">
+<style>
+  body{margin:0;background:#000;color:#e8e8e8;font:17px/1.6 Archivo,system-ui,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:48px 22px 80px}
+  h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em;color:#fff;text-transform:uppercase}
+  h1{font-size:44px;margin:0 0 4px} h2{font-size:24px;margin:36px 0 6px}
+  a{color:#fff} .muted{color:#9a9a9a} li{margin-bottom:6px}
+  ol li{margin-bottom:6px}
+  #board{margin:28px 0 8px;border:1px solid #2c2c2c;border-radius:10px;overflow:hidden}
+  #board h2{margin:0;padding:14px 16px 0} #board>p{margin:0;padding:2px 16px 14px;font-size:15px}
+  #board ol{list-style:none;margin:0;padding:0}
+  #board li{display:flex;gap:12px;align-items:baseline;margin:0;padding:10px 16px;border-top:1px solid #222}
+  #board .rank{width:2.2em;color:#9a9a9a;flex:none} #board .name{flex:1;min-width:0;overflow-wrap:anywhere}
+  #board .time{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #board small{display:block;color:#9a9a9a;font-size:14px;line-height:1.35}
+  #board .maker{background:linear-gradient(90deg,#10283d,#2b1746 50%,#43200f)} #board .maker .name{font-weight:700;color:#fff}
+  #board .bot{background:#10222a} #board .bot .time,#board .bot .name{color:#8fd8f0}
+  #board .part .time{color:#9a9a9a;font-weight:400}
+  .big{font-size:clamp(46px,11vw,84px);line-height:1;margin:0 0 14px}
+  .cta{display:inline-block;background:#a970ff;color:#000;font-weight:700;font-size:24px;text-decoration:none;padding:18px 40px;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+  .cta:hover,.cta:focus-visible{background:#c9a8ff}
+  .hero{background:linear-gradient(#000b,#000d),url(/play/fire-and-ice.jpg) center/cover no-repeat;padding:48px 24px;margin:0 0 26px;text-align:center}
+  .hero p{margin:0 0 20px;font-size:19px} .hero small{display:block;margin-top:14px;color:#cfcfcf;font-size:15px}
+  details{margin-top:40px;border-top:1px solid #2c2c2c} summary{cursor:pointer;padding:16px 0;color:#9a9a9a}
+  #timer{display:flex;justify-content:center;gap:8px;margin:0 auto 24px;max-width:400px} #timer[hidden]{display:none}
+  #timer span{background:#000c;border:2px solid #a970ff;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;color:#cfcfcf}
+  #timer b{display:block;font:400 34px/1.15 Anton,Impact,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+  .steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:30px 0 22px}
+  .steps div{border:2px solid #a970ff;background:#160b26;padding:18px 20px} .steps small{color:#c9a8ff;font-weight:700} .steps h2{margin:2px 0 6px} .steps p{margin:0}
+</style>
+</head>
+<body>
+<nav class="sn game"><div class="wrap"><a class="home" href="/" title="SpankyLabs home"><img src="/logo-64.png" alt="SpankyLabs home" width="34" height="34"></a><a class="name" href="/play/">BIPOLAR</a><div class="links"><a href="/play/">Play</a><a href="/play/guides/">How to play</a><a href="/play/make/">Make a level</a><a href="/valhalla/">Valhalla</a></div></div></nav>
+<main>
+  <section class="hero">
+    <h1 class="big">Beat my time.<br>Win $500.</h1>
+    <p>First person to beat me by January 31 gets it.</p>
+    <div id="timer" role="timer" aria-label="Time left" hidden><span><b id="t-d">–</b>days</span><span><b id="t-h">–</b>hours</span><span><b id="t-m">–</b>min</span><span><b id="t-s">–</b>sec</span></div>
+    <a class="cta" href="/play/#now">▶ Play free</a>
+    <small>Runs in your browser.</small>
+  </section>
+  <p id="closed" hidden><b>The $500 is over, it ended January 31, 2027.</b> You can still race for the top 10.</p>
+  <ol>
+    <li><b>Play.</b> Pick a name in the game so your times get saved.</li>
+    <li><b>Beat my total</b> across all 53 main levels. The game adds it up for you.</li>
+    <li><b>Send me a quick video</b> of your Leaderboards page: <a href="mailto:spankylabsgamedev@gmail.com?subject=The%20%24500%20Challenge">spankylabsgamedev@gmail.com</a></li>
+  </ol>
+  <p class="muted">That's it. Anyone can play. To win the money you have to be 18 or older and in the US. No bots. And I keep playing, so my time might drop.</p>
+  <section class="steps" aria-label="The levels">
+    <div><small>Level 1</small><h2>Beat me</h2><p>My time on the whole game. Right now that's worth $500.</p></div>
+    <div><small>Level 2</small><h2>Beat levels built for you</h2><p>Beat me and I'll design levels to challenge one player: you.</p></div>
+  </section>
+  <p>I want to build games that challenge the best gamers in the world. I'm not looking for an audience of millions. I'm looking for even one person who wants me to make levels for them.</p>
+  <p>Bipolar 2 is next, and its rewards will be bigger.</p>
+  <p class="muted">– SpankyMcCracken</p>
+
+  <section id="board" aria-labelledby="board-title">
+    <h2 id="board-title">Whole-game top 10</h2>
+    <p class="muted" id="board-note" role="status">Straight from the game's leaderboards.</p>
+    <ol id="board-rows"></ol>
+    <p><a href="/valhalla/">Every level and world is in Valhalla</a></p>
+    <noscript><p>Turn on JavaScript to see the live times. They are also in the game, under Records.</p></noscript>
+  </section>
+
+  <details id="rules">
+  <summary>The full official rules</summary>
+  <p class="muted">Official Rules · Last updated January 2, 2027</p>
+  <p><b>Beat SpankyMcCracken's whole-game time in Bipolar. The first person to do it by January 31, 2027 wins $500.</b></p>
+  <p>The time to beat is live: it is SpankyMcCracken's own total, at the top of the board below, and it drops whenever he gets faster. It is free to enter, and nothing you buy, share or follow changes your chances. This is a contest of skill. No luck is involved.</p>
+
+  <h2>What counts</h2>
+  <ul>
+    <li>Your whole-game time is your best time on each of the game's 53 main levels, added together. The game adds it up for you: open <b>Records</b>, then <b>Leaderboards</b>, and look at <b>Whole game</b>, under <b>You</b>.</li>
+    <li>You need a time on all 53: Tutorial Island, Luminous Wilds, Ember Sanctum, Frost Citadel, Astral Ruins and The Equinox. Break the Targets, One-Room Riddles, the Experimental Arena and levels made by players do not count.</li>
+    <li>Your total must be faster than SpankyMcCracken's total at that moment. A tie does not win.</li>
+    <li>You do not have to do it in one sitting. Improve one level at a time if you like.</li>
+    <li>The time to beat is not frozen. SpankyMcCracken keeps playing, so it can get harder while you are trying. Once you are ahead, film it and email it: if he gets faster after your email arrives, your win still counts.</li>
+    <li>If we change a level during the contest, we will say so here. If that ever leaves SpankyMcCracken without a time on every level, the last total he had on all of them is the time to beat until he has one again.</li>
+  </ul>
+
+  <h2>Who can enter</h2>
+  <ul>
+    <li>You must be 18 or older and live in one of the 50 United States or Washington, D.C. The contest is void where the law does not allow it.</li>
+    <li>The people who make Bipolar, and their families and households, cannot win.</li>
+    <li>Everyone else, anywhere, is welcome to play and to take the top of the leaderboards. Only the prize is limited.</li>
+  </ul>
+
+  <h2>Dates</h2>
+  <p>The contest starts on January 2, 2027 and ends when somebody wins, or at 11:59 pm Central time on January 31, 2027, whichever comes first. It follows the $100 Challenge, which ended on December 31, 2026. Your entry email has to arrive by then. We may still be checking it afterwards, and it can still win. If no winning entry arrives in time, no prize is given.</p>
+
+  <h2>How to enter</h2>
+  <ol>
+    <li>Play free at <a href="/play/">spankylabs.com/play</a> and pick a player name in the game, so that your runs are saved to the online leaderboards.</li>
+    <li>Beat SpankyMcCracken's whole-game total.</li>
+    <li>Email <a href="mailto:spankylabsgamedev@gmail.com?subject=The%20%24500%20Challenge">spankylabsgamedev@gmail.com</a> with your player name and a video or link to a video that shows your Leaderboards page, from Whole game at the top, with your total beside SpankyMcCracken's, down to the last level. Film it as soon as you are ahead. A phone pointed at the screen is fine.</li>
+  </ol>
+  <p>You can enter as often as you like. We ask for a video, so please leave anything private out of it.</p>
+
+  <h2>Fair play</h2>
+  <ul>
+    <li>Play the normal game yourself, with a keyboard, a controller or a touch screen. Changing which buttons do what is fine.</li>
+    <li>Any trick or shortcut the normal game lets you do is allowed, even one we did not think of.</li>
+    <li>Not allowed: bots, scripts, recorded button presses, slowing the game down, changing the game or its files, sending made-up times, or using somebody else's runs.</li>
+  </ul>
+
+  <h2>How we choose the winner</h2>
+  <ul>
+    <li>We check entries in the order their emails arrive. The first one that passes wins.</li>
+    <li>We watch the recordings of your runs on the leaderboards. We may also ask you to play up to five levels of our choice, live on a video call or on a screen recording, to show that the runs are yours. You do not have to match your best times, only play at a similar level.</li>
+    <li>We will answer within 14 days of your email. If we ask you for something and hear nothing for 14 days, we move on to the next entry.</li>
+    <li>An entry that breaks these rules does not win, and we will tell you why. SpankyLabs makes the final decision, in good faith and by these rules.</li>
+  </ul>
+
+  <h2>The prize</h2>
+  <ul>
+    <li>One prize: $500 in US dollars, paid by SpankyLabs within 30 days of the win being confirmed, by a payment method we agree on with you.</li>
+    <li>Before we pay, we will ask you to confirm your name, your age and the state you live in. Never send us a password or a card number. We will not ask for one.</li>
+    <li>Any tax on the prize is yours to pay.</li>
+    <li>The levels SpankyMcCracken makes for a player who beats him (Level 2 above), and anything to do with Bipolar 2, are not part of this prize. Bipolar 2 will have its own rules.</li>
+    <li>Once somebody wins, we will say so at the top of this page, with the player name only. We will not use your real name, face or video without asking you first.</li>
+  </ul>
+
+  <h2>Your entry and your privacy</h2>
+  <ul>
+    <li>Your video stays yours. We use it only to check your entry.</li>
+    <li>We use your email address, your video and, if you win, the details above only to run this contest and pay the prize. We do not sell them or use them for ads. We delete entries within 90 days of the end of the contest, except for records of the payment that the law makes us keep.</li>
+    <li>Your player name, times and recorded runs are public, as our <a href="/privacy.html">Privacy</a> page explains.</li>
+  </ul>
+
+  <h2>YouTube, Instagram, Facebook and TikTok</h2>
+  <ul>
+    <li>This contest is run by SpankyLabs alone. It is not sponsored, endorsed or run by, or connected with, YouTube, Google, Instagram, Facebook, Meta or TikTok.</li>
+    <li>By entering, you release those companies from any responsibility for this contest.</li>
+    <li>Entries that break the <a href="https://www.youtube.com/howyoutubeworks/policies/community-guidelines/" rel="noopener">YouTube Community Guidelines</a> will be disqualified.</li>
+  </ul>
+
+  <h2>The rest</h2>
+  <ul>
+    <li>By entering, you agree to these rules and to our <a href="/terms.html">Terms</a>.</li>
+    <li>If cheating, a fault or the law stops us from running the contest fairly, we may pause or end it, and we will explain why here. If somebody has already met these rules by then, they still get the prize.</li>
+    <li>We are not responsible for lost emails, or for problems with your device or connection. Nothing here takes away rights the law gives you.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  <p>Email <a href="mailto:spankylabsgamedev@gmail.com">spankylabsgamedev@gmail.com</a>.</p>
+  </details>
+</main>
+<script src="board.js"></script>
+</body>
+</html>

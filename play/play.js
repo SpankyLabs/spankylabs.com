@@ -57,7 +57,7 @@
     frame.focus();
     window.slTrack && window.slTrack('game_start');
   });
-  // The $100 page's Play button comes straight in.
+  // The $500 page's Play button comes straight in.
   if (location.hash === '#now') {
     history.replaceState(null, '', location.pathname + location.search);
     $('go').click();
@@ -69,5 +69,5 @@
   });
 })();
 
-// The $100 Challenge has an end date: take its notice down once it is over.
+// The $500 Challenge has an end date: take its notice down once it is over.
 for (const e of document.querySelectorAll("[data-until]")) if (Date.now() >= Date.parse(e.dataset.until)) e.remove();

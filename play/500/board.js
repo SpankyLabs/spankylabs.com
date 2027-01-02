@@ -126,5 +126,22 @@
   setInterval(() => document.hidden || load(), 60000);
 })();
 
-// Say so at the top once entries have closed.
-if (Date.now() >= Date.parse("2027-01-01T00:00:00-06:00")) document.getElementById("closed").hidden = false;
+// Count down to the end of January 31, 2027, US Central. Once it is over, say so at the top instead.
+(() => {
+  const ENDS = Date.parse('2027-02-01T00:00:00-06:00');
+  const $ = (id) => document.getElementById(id);
+  let clock = 0;
+  const tick = () => {
+    const left = Math.floor((ENDS - Date.now()) / 1000);
+    $('timer').hidden = left <= 0;
+    $('closed').hidden = left > 0;
+    if (left <= 0) { clearInterval(clock); return; }
+    const two = (n) => String(n).padStart(2, '0');
+    $('t-d').textContent = Math.floor(left / 86400);
+    $('t-h').textContent = two(Math.floor(left / 3600) % 24);
+    $('t-m').textContent = two(Math.floor(left / 60) % 60);
+    $('t-s').textContent = two(left % 60);
+  };
+  clock = setInterval(tick, 1000);
+  tick();
+})();

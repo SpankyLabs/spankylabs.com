@@ -14,7 +14,7 @@
   const AT_ONCE = 6;
   const FRESH = 50000;
   const AGAIN = 60000; // An open page asks for new times this often.
-  const ENDS = Date.parse('2027-01-01T00:00:00-06:00');
+  const ENDS = Date.parse('2027-02-01T00:00:00-06:00');
   const $ = (id) => document.getElementById(id);
   let modes = [];
   let mode;
